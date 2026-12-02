@@ -4,6 +4,8 @@ Use this guide to take a Publisher workspace from first sign-in to a signed answ
 
 ## Start here on Linux
 
+To find the installer fingerprint, sign in to the Console URL your organisation uses and select your **Publisher** workspace. Go to **Settings → Onboarding → Release-signing key**. Confirm the environment is **Sandbox** and select **Copy fingerprint**. You can do this in a browser before installing any tools. The [Linux install guide lists the public sandbox fingerprint](LINUX_INSTALL.md#3-verify-and-install-the-cli) and explains what to do if the panel is unavailable. For a production installation, use the fingerprint displayed in your production Console.
+
 1. On the Linux account you will use for signing, [install and verify the OpenCheque CLI](LINUX_INSTALL.md). The instructions include Git, Python, Cosign, jq and the shared libraries. Check that `oc claim templates` lists templates, then install the publisher's Z3 analyzer and DNS utilities in step 4 of that guide.
 2. Start in the sandbox. Ask the installation operator for the Console URL, pilot country, service origins and trusted certificate authority (CA). Use your own work identity. Before creating any key, choose your [signer and deployment tools](ONBOARDING_TOOLS.md) with the key custodian. The [onboarding handoff](BEFORE_YOU_BEGIN.md#collect-the-handoff-for-your-installation) names who supplies each input.
 3. For a rehearsal before sign-in, follow [test and sign a sample offering](../examples/publisher/occupancy/README.md). For your organisation's onboarding, continue below.

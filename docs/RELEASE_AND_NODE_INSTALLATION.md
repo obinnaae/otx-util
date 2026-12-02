@@ -50,7 +50,7 @@ The customer archive has its own release-manifest digest. Ask your installation 
 
 ## Production and upgrades
 
-Ask the production installation operator for the authorised customer-format package directory, its public-key file, its independently authenticated SHA-256 fingerprint and the transparency-verification policy. Obtain the production service origins and enrolled identities separately. If the operator distributes another format, use that format's signed installation instructions.
+Ask the production installation operator for the authorised customer-format package directory, its public-key file and the transparency-verification policy. In the production Console, select your workspace, open **Settings → Onboarding → Release-signing key**, confirm **Production**, and copy the SHA-256 fingerprint. If it is unavailable, confirm the value through an authenticated operator channel. Obtain the production service origins and enrolled identities separately. If the operator distributes another format, use that format's signed installation instructions.
 
 For a production package in this kit's format, install Git, Python, unixODBC and Cosign from [Linux setup](LINUX_INSTALL.md#1-prepare-the-machine). Keep the production executable in its own directory. Run in Bash as the production deployment account:
 

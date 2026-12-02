@@ -61,20 +61,19 @@ export PATH="$OC_TOOLS:$PATH"
 
 ## 3. Verify and install the CLI
 
-**Where to get the fingerprint.** The current sandbox Console has no release-key fingerprint field. As a publisher or consumer administrator, get the value from the team that runs the Console at the URL you were given. Use an existing authenticated support ticket or an operator contact that your organisation already knows. If somebody else accepted the invitation, ask your onboarding owner who supplied that Console URL. You can send this request before registering a workspace:
+**Public OpenCheque sandbox · release-signing public-key fingerprint (SHA-256)**
 
-> Please confirm the current SHA-256 fingerprint of the OpenCheque sandbox **release-signing public key file** for our Console installation. I need the 64-character hexadecimal value for the Linux CLI installer.
-
-**If you also operate the installation**, use the trusted public signing-key file retained with your release records. On your release host, run:
-
-~~~bash
-read -r -p 'Path to the operator-held sandbox release public key file: ' operator_key
-sha256sum -- "$operator_key"
+~~~text
+f2d846389a0dd419df7dcde69a32adc3485615e20417c49e872d2de33d9842d6
 ~~~
 
-Send the **first field** of that output and identify the sandbox it applies to. An organisation can receive it through its authenticated onboarding ticket. The key bundled in the customer checkout is the copy the installer will check. Computing the expected value from that same checkout would allow a replaced key to pass. The Console's **Verified key fingerprint** under organisation onboarding identifies the publisher's own key for signing offerings. Use the operator-confirmed release fingerprint at the installer prompt.
+This value identifies the public sandbox CLI signing key distributed with this kit. To confirm it for your installation, sign in to the **Console URL supplied by your organisation**. Select the **Publisher** or **Consumer** workspace, open **Settings → Onboarding**, and find **Release-signing key** above the setup checklist. Check that the environment says **Sandbox**, then choose **Copy fingerprint**. If the browser cannot write to the clipboard, the Console selects the value so you can copy it manually. The Console is a web page and works before you install the CLI.
 
-Copy the block into Bash. At the prompt paste **only the fingerprint from the operator**. The program checks that it matches the kit's release key, verifies the signed artifacts, then installs `oc`. A wrong fingerprint stops the block before installation. It refuses to overwrite an existing CLI.
+Compare the Console value to the published value above when installing the public sandbox release. If they differ, check the Console URL and release with the installation operator before proceeding. Independently operated installations and production releases can have their own signers. For production, use the fingerprint labelled **Production** in your production Console and the [production installation commands](RELEASE_AND_NODE_INSTALLATION.md#production-and-upgrades).
+
+If the panel is absent, shows that the fingerprint is unconfigured, or you do not yet have workspace access, request the value through a known operator contact or authenticated onboarding ticket. The operator can run `sha256sum` on the approved release public-key file. Calculating a fingerprint solely from the checkout you are about to verify does not authenticate the key. The **Verified key fingerprint** in the organisation key task identifies the publisher's own offering signer.
+
+Copy the block into Bash. At the prompt paste **only the confirmed 64-character release fingerprint**. The program checks that it matches the kit's release key, verifies the signed artifacts, then installs `oc`. A wrong fingerprint stops the block before installation. It refuses to overwrite an existing CLI.
 
 ~~~bash
 (

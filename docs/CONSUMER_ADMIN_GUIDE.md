@@ -4,6 +4,8 @@ This walkthrough ends with your backend receiving one consented answer, checking
 
 ## Start here on Linux
 
+To find the installer fingerprint, sign in to the Console URL your organisation uses and select your **Consumer** workspace. Go to **Settings → Onboarding → Release-signing key**. Confirm the environment is **Sandbox** and select **Copy fingerprint**. You can do this in a browser before installing any tools. The [Linux install guide lists the public sandbox fingerprint](LINUX_INSTALL.md#3-verify-and-install-the-cli) and explains what to do if the panel is unavailable. For a production installation, use the fingerprint displayed in your production Console.
+
 1. On the Linux machine that will verify receipts, [install and verify the OpenCheque CLI](LINUX_INSTALL.md). Confirm `oc claim templates` lists templates. In step 4 of that guide, install the bundled Python SDK and run the first-answer example's help. Repeat these steps on the authorised backend if it is a different machine.
 2. [Verify a signed sample receipt offline](../examples/consumer/offline-receipt/README.md). This checks your local installation before you need an account, credentials or funds.
 3. Collect the sandbox Console URL and identities from the [onboarding handoff](BEFORE_YOU_BEGIN.md#collect-the-handoff-for-your-installation). Your infrastructure team can use the [Gateway deployment tools](ONBOARDING_TOOLS.md#deploy-a-publisher-node-or-subscriber-gateway) to prepare the private service.

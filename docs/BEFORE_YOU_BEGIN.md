@@ -12,7 +12,7 @@ Follow [Install OpenCheque on Linux](LINUX_INSTALL.md) on each signing or receip
 
 | Who supplies it | What you need | Where you use it |
 | --- | --- | --- |
-| Your installation operator | Console sign-in URL, sandbox country, service origins, trusted TLS CA and [release-key fingerprint and instructions for obtaining it](LINUX_INSTALL.md#3-verify-and-install-the-cli) | Sign-in, TLS, release verification and service enrolment |
+| Your installation operator | Console sign-in URL, sandbox country, service origins, trusted TLS CA and [environment-specific release fingerprint in the Console and public sandbox fingerprint](LINUX_INSTALL.md#3-verify-and-install-the-cli) | Sign-in, TLS, release verification and service enrolment |
 | Your identity administrator | A verified work identity with MFA for each founder or an invitation to the intended organisation | Console onboarding. Use the intended identity and confirm the active organisation before making changes. |
 | Your domain administrator | Control of the registered domain’s HTTPS site and DNS TXT records | Workspace domain verification, then publication of the publisher’s public signing key and fingerprint |
 | Publisher administrator and infrastructure team | Publisher and node IDs, organisation signer, enrolled service identity, protected Node configuration, approved source and delivery routes, synthetic test records | Sign the registration, connect the source, publish the approved offering and pass the canary checks |
