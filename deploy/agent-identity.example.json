@@ -1,0 +1,17 @@
+{
+  "oidc": {
+    "issuer": "https://identity.consumer.example/tenant",
+    "audience": "gateway-agents",
+    "algorithms": ["RS256"]
+  },
+  "client_claim": "azp",
+  "mfa_amr": ["otp"],
+  "mfa_acr": [],
+  "clients": {
+    "consumer-agent": {
+      "token_endpoint": "https://exchange.example/oauth/token",
+      "client_id": "REPLACE_WITH_REGISTERED_AGENT_CLIENT_ID",
+      "client_secret_file": "/run/agent-oauth/client_secret"
+    }
+  }
+}

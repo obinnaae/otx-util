@@ -1,12 +1,9 @@
-# Agent identity deployment
+# Connect a consumer agent to the Gateway
 
-The application accepts provider-neutral OIDC discovery/JWKS and a configuration
-mapping from the IdP client claim to an Opencheque AGENT API client. The issuer,
-audience, accepted algorithms, verified email, fresh human authentication and MFA
-claims are checked before any MCP operation. Switchboard remains authoritative
-for the API client's generation, revocation, organisation and caps.
+An agent acts for an authenticated sponsor through the consumer’s Gateway. The Gateway verifies issuer, audience, signing algorithm, verified email, fresh human authentication and MFA. It uses the delegated client identity to enforce the registered organisation and spending limits.
 
-
-Set the trusted issuer, audience, registered redirect URI and client mapping with the consumer's identity administrator. Bind the client to its sponsor and spend limits. Supply a short-lived delegated token to the agent backend. The beneficiary makes the decision on the hosted consent page.
-
-[Agent clients, example jobs and provider options](../examples/agents/README.md)
+1. In your consumer workspace, register an **AGENT** client for the correct environment and Gateway public key. Assign the sponsor and limits, and save the returned client secret immediately in your secret provider. Project its exact value into a read-only file on the Gateway. [API client registration and rotation](API_CLIENTS.md)
+2. Register your agent host with the consumer IdP using authorization code with S256 PKCE and its real callback URL. Configure the recipient audience, a verified email claim, authentication time and accepted MFA claim. Use the issuer’s advertised signing algorithm. The user signs in and performs MFA in the IdP’s browser flow.
+3. Start with the [Gateway agent identity mapping](../deploy/agent-identity.example.json). Replace the issuer, audience, algorithm and MFA values with the reviewed IdP settings. Under `clients`, replace `consumer-agent` with the value the IdP actually emits in the configured client claim (for example `azp`). Set the mapped OpenCheque client ID, the installation’s OAuth token endpoint and the mounted secret path. The two client IDs belong to separate registrations.
+4. Mount the mapping on the Gateway and set `ServiceConfig.agent_identity` to its absolute path. Add the credential mount (the sample uses `/run/agent-oauth/client_secret`), configure CA trust and allow the IdP discovery/JWKS and installation OAuth endpoints in the Gateway’s egress policy. Roll the Gateway and check readiness. It validates the registered AGENT identity when it starts.
+5. Complete the provider’s login flow in the agent host. Keep the delegated token in a protected file accessible to that backend. Run the catalogue example before requesting a paid verification. The beneficiary completes human consent at the hosted consent URL. The OpenAI or Claude provider receives the constrained tool results. [Example jobs and provider setup](../examples/agents/README.md)
