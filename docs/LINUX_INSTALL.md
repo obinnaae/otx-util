@@ -61,7 +61,18 @@ export PATH="$OC_TOOLS:$PATH"
 
 ## 3. Verify and install the CLI
 
-Ask the operator who invited your organisation for the **sandbox release public-key fingerprint** over an independently authenticated channel. It is a SHA-256 checksum of the public-key file, written as 64 hexadecimal characters. The organisation signing key you create later serves a different purpose. If you do not have the fingerprint yet, stop here and obtain it before installing.
+**Where to get the fingerprint.** The current sandbox Console has no release-key fingerprint field. As a publisher or consumer administrator, get the value from the team that runs the Console at the URL you were given. Use an existing authenticated support ticket or an operator contact that your organisation already knows. If somebody else accepted the invitation, ask your onboarding owner who supplied that Console URL. You can send this request before registering a workspace:
+
+> Please confirm the current SHA-256 fingerprint of the OpenCheque sandbox **release-signing public key file** for our Console installation. I need the 64-character hexadecimal value for the Linux CLI installer.
+
+**If you also operate the installation**, use the trusted public signing-key file retained with your release records. On your release host, run:
+
+~~~bash
+read -r -p 'Path to the operator-held sandbox release public key file: ' operator_key
+sha256sum -- "$operator_key"
+~~~
+
+Send the **first field** of that output and identify the sandbox it applies to. An organisation can receive it through its authenticated onboarding ticket. The key bundled in the customer checkout is the copy the installer will check. Computing the expected value from that same checkout would allow a replaced key to pass. The Console's **Verified key fingerprint** under organisation onboarding identifies the publisher's own key for signing offerings. Use the operator-confirmed release fingerprint at the installer prompt.
 
 Copy the block into Bash. At the prompt paste **only the fingerprint from the operator**. The program checks that it matches the kit's release key, verifies the signed artifacts, then installs `oc`. A wrong fingerprint stops the block before installation. It refuses to overwrite an existing CLI.
 
