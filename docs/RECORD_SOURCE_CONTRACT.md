@@ -18,6 +18,8 @@ oc connect serve --rsc "${RSC_CONFIG:?set the service configuration file}"
 
 In a second terminal on your Publisher Node, set `SOURCE_ORIGIN` to the HTTPS origin reachable **from the node**, `SOURCE_CA` to its issuing CA bundle, and `SOURCE_TOKEN_FILE` to the bearer file mounted on the node. The TLS certificate must be a server certificate for that hostname, signed by a trusted CA. Use the publisher ID from your workspace. In a local rehearsal you can use `example-publisher` and a loopback origin when both processes run in the same network namespace.
 
+When serving the unchanged [example snapshot](../examples/publisher/occupancy/source.example.json), set `MAPPING_CANARIES="$CUSTOMER_KIT/examples/publisher/occupancy/mapping-canaries.json"` before running the commands below. The [four sample mapping checks](../examples/publisher/occupancy/mapping-canaries.json) cover a known and missing contact, a known record with all mapped fields, and an unknown record. When you change the source data or claim, supply equivalent synthetic cases for your mapping.
+
 ~~~bash
 set -euo pipefail
 umask 077

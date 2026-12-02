@@ -20,6 +20,15 @@ jq -e '.passed and (.vectors | length == 3) and all(.vectors[]; .passed)' simula
 
 The three cases cover an eligible account, insufficient activity and no matching account. Vector names use identifiers such as `eligible_account`. Spaces in names return `SYNTHETIC_VECTOR_INVALID`. The [sample record-source snapshot](source.example.json) uses the same positive record and a reserved example contact. Use it only with your local [record-source service](../../../docs/RECORD_SOURCE_CONTRACT.md).
 
+## Test the record mapping
+
+With the [sample snapshot](source.example.json) running behind your TLS-protected record-source service, set `SOURCE_BINDING` to your configured binding file. The four checks exercise the same contact and occupancy lookups the Node uses.
+
+~~~bash
+oc connect test --canaries "${SOURCE_BINDING:?set your binding path}" "$SAMPLE/mapping-canaries.json" \
+  | jq -e '.canaries_passed == 4 and .schema_invalid_rows == 0'
+~~~
+
 ## Sign the sample
 
 Create a sandbox signer under your control. The [publisher guide](../../../docs/PUBLISHER_ADMIN_GUIDE.md#3-connect-the-organisation-key-and-publisher-node) covers OpenBao, PKCS#11 and ordinary Linux with SoftHSM2. Set `ORG_SIGNER` to the absolute path of your signer configuration. If you use SoftHSM2, keep `SOFTHSM2_CONF` set to the configuration for your test token.

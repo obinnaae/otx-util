@@ -1,0 +1,13 @@
+{
+  "publisher": "example-publisher",
+  "offering": "sample-occupancy-v1",
+  "publisher_root": "HRxUB2nEbDtWRfxNOmRFUDd1saB1k34hBS6hJPnKBD4",
+  "log_root": "Fik9GHBPQk3EqAhireFJ4_PQa2TKiJSheImGqfX_jS8",
+  "release_digest": "sha256:c931d97b64a2f292dccb8e83dd6b4f052880e97476943afe06bd112211862e24",
+  "environment": "sandbox",
+  "receipt_id": "W_IRpTk0ymn4VyT58248pfc68pzMY1dsqZWAvoAGk1E",
+  "outputs": {
+    "OCCUPANCY": "ACTIVE_RESIDENTIAL",
+    "CONFIDENCE": "HIGH"
+  }
+}

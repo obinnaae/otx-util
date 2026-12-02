@@ -4,6 +4,8 @@ This walkthrough ends with your backend receiving one consented answer, checking
 
 Use the [onboarding handoff](BEFORE_YOU_BEGIN.md) to collect your installation-specific inputs and set `CUSTOMER_KIT`. Keep an organisation’s private files in its own environment.
 
+You can [verify a signed sample receipt offline](../examples/consumer/offline-receipt/README.md) before enrolling your Gateway. The exercise checks your SDK and verifier with public test keys.
+
 ## 1. Open and verify the sandbox account
 
 1. Obtain the sandbox Console origin, country, trusted CA and designated consumer-owned Gateway origin from the installation operator. Use the invitation and HTTPS origins supplied for your own workspace. Set `CUSTOMER_KIT` to this repository’s absolute path. Register with your work email, verify it, enrol MFA and sign in. For an invitation, sign in with the exact invited address and accept. A founder registers one organisation and can activate **Consumer** under **Settings → Organisation accounts**. Select it and record its organisation ID and environment.

@@ -1,0 +1,52 @@
+[
+  {
+    "name": "known_contact",
+    "contact_type": "EMAIL",
+    "contact": "resident@example.invalid",
+    "expected": [
+      {
+        "record_id": "sample-1",
+        "active": true,
+        "role": "HOLDER",
+        "verified_at": null,
+        "last_delivered_at": null,
+        "contact_since": null,
+        "sim_swap_at": null
+      }
+    ]
+  },
+  {
+    "name": "missing_contact",
+    "contact_type": "EMAIL",
+    "contact": "missing@example.invalid",
+    "expected": []
+  },
+  {
+    "name": "known_record",
+    "claim": "UtilityOccupancyV1@1.2.0",
+    "record_ids": [
+      "sample-1"
+    ],
+    "expected": [
+      {
+        "record_id": "sample-1",
+        "secondary_key": "sample premise",
+        "fields": {
+          "active_occupancy_days_90d": 71,
+          "avg_daily_kwh_milli": 2500,
+          "evening_load_ratio_bps": 3100,
+          "account_tenure_days": 150,
+          "service_status_code": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "missing_record",
+    "claim": "UtilityOccupancyV1@1.2.0",
+    "record_ids": [
+      "missing-record"
+    ],
+    "expected": []
+  }
+]
