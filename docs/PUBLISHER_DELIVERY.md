@@ -1,19 +1,22 @@
 # Publisher-owned consent delivery
 
-keeps consent authority in the Consent Service (CS). The node is a bounded transport client for the publisher's existing SMS route. Opencheque has no shared SMS provider account.
+Your Publisher Node delivers SMS for the hosted Consent Service (CS). The node is a bounded transport client for the publisher's existing SMS route. Opencheque has no shared SMS provider account.
 
 ## Installation and trust
 
 Provision a separate 32-byte delivery key, the route credentials and a publisher-local delivery administration token in the publisher's secret provider. External Secrets Operator can project these files from your organisation’s provider. The delivery key must differ from the node signing and source HPKE keys; the delivery OHTTP key ID is 2.
 
-Start from a file in `deploy/examples/delivery/`. Replace the publisher, sender, endpoint, secret paths and cap, then:
+Choose a [delivery binding example](../deploy/examples/delivery). Set `DELIVERY_BINDING` to your completed file, `DELIVERY_KEY_FILE` to your mounted key, `ORG_SIGNER` and `NODE_CONFIG` to the publisher’s configurations, and `CONSENT_ORIGIN` and `NODE_ORIGIN` to the trusted HTTPS origins issued for this environment. Write the public outputs in a fresh private directory.
 
-```sh
-oc connect delivery bind --http /run/config/delivery.json /run/material/delivery-key /tmp/delivery-public.json
-# Use --smpp for the SMPP starter.
-oc admin node-config /run/config/organisation-signer.json /run/config/node.json /tmp/node-registration.jws
-oc connect delivery test /run/config/node.json https://consent.example /tmp/delivery-test.jws
-oc connect delivery status /run/config/node.json https://publisher-node.example
+```bash
+set -euo pipefail
+umask 077
+OUTPUT=$(mktemp -d "$HOME/delivery-check-XXXXXXXX")
+oc connect delivery bind --http "${DELIVERY_BINDING:?}" "${DELIVERY_KEY_FILE:?}" "$OUTPUT/delivery-public.json"
+# Use --smpp for an SMPP binding.
+oc admin node-config "${ORG_SIGNER:?}" "${NODE_CONFIG:?}" "$OUTPUT/node-registration.jws"
+oc connect delivery test "$NODE_CONFIG" "${CONSENT_ORIGIN:?}" "$OUTPUT/delivery-test.jws"
+oc connect delivery status "$NODE_CONFIG" "${NODE_ORIGIN:?}"
 ```
 
 Set `delivery_binding` and `delivery_key` in the node configuration before signing it. Enrol the resulting organisation-signed registration through the existing node admission flow. The `bind` output is public metadata, not admission by itself. `test` reads the engineer's own test phone and the received code from hidden standard input; neither is a command-line argument or output. The CS generates and verifies the code, and signs a receipt bound to the publisher, node, environment and exact effective binding.

@@ -1,6 +1,6 @@
 # Automatic sandbox approval
 
-Policy checks operate on a saved, immutable Studio draft. ADMIN or PRODUCT_OWNER requests an assessment; no governance reviewer is required for an in-policy sandbox offering. An assessment is not publication or a canary pass. Production remains locked.
+Policy checks operate on a saved, immutable Studio draft. ADMIN or PRODUCT_OWNER requests an assessment; no governance reviewer is required for an in-policy sandbox offering. An assessment is not publication or a canary pass. Production requires the installation’s go-live approval.
 
 The assessment validates resolved consent/regime/sector policy, controlled buyer terms and currency, complete claim analysis, translated notice coverage and the reference claim profile. It requires a reachable positive answer as well as the ordinary negative; a placeholder claim that always returns the negative cannot pass. Required consent, single use and the STANDARD/private profile remain enforced.
 
@@ -16,6 +16,5 @@ GET rechecks draft and policy revisions and reports STALE when they have changed
 
 - POST /v1/orgs/{org}/studio/claims/{id}/approval takes {expected_revision} for the saved draft.
 - GET the same path returns the latest decision with current/status fields, or NOT_ASSESSED.
-- GET /v1/governance/offering-exceptions lists up to 100 latest per-offering exception records for a separately granted GOVERNANCE operator.
 
-Exception records are independent: one novel offering cannot pause another offering or its publisher. This is the R1 exception handoff; it does not enable the R2 human exception disposition or production approval workflow. DPO and DATA_ENGINEER can inspect the draft/assessment, but cannot request offering approval without ADMIN or PRODUCT_OWNER.
+If the assessment requests review, record the offering ID, draft revision and reason shown in Studio and follow your installation’s review process. Other offerings are assessed independently.

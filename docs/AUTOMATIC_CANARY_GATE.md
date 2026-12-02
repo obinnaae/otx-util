@@ -18,7 +18,7 @@ Install the exported, publisher-signed offering with `oc claim import`, then iss
 
 This is a fragment of ServiceConfig, not a complete credential-bearing configuration. The fixture format and coverage requirements are in [CANARY_REPORTS.md](CANARY_REPORTS.md). Fixtures and source credentials stay in the publisher environment. Mount the files read-only through the existing chart's `secretMounts`; ESO may source them from OpenBao or the custodian's chosen provider. They are not public ConfigMaps, image layers or Switchboard uploads.
 
-Complete the existing `oc connect delivery test` SMS code-back with the publisher's own synthetic test number. G3 requires a current Consent Service-signed delivery receipt even for an email-only offering, as required by . Changing the delivery binding requires another real delivery test. Operators may run `oc connect report` for diagnosis; uploading a report or clicking approval is not required to run G3.
+Run `oc connect delivery test` SMS code-back with the publisher's own synthetic test number. G3 requires a current Consent Service-signed delivery receipt even for an email-only offering, as required by . Changing the delivery binding requires another real delivery test. Operators may run `oc connect report` for diagnosis; uploading a report or clicking approval is not required to run G3.
 
 ## Automatic protocol
 
@@ -28,7 +28,7 @@ The node opens a separate read-only, TLS-verified source worker, rechecks effect
 
 Switchboard independently verifies the node signature, challenge nonce/freshness, registration, source and offering digests, every required scenario/parameter-set, sample counts, schema counter and timing bounds. A self-reported `passed` flag is insufficient. Policy revisions, registration and delivery receipt are locked and checked again before admission commits.
 
-A successful admission lasts no longer than its registration or delivery receipt. Report expiry is its freshness window at admission, not permission to reuse that report for another challenge. Registration and delivery-test changes invalidate gates and schedule new checks. Runtime catalog selection also checks current registration/source/delivery identities, so mismatched stored evidence cannot become routable. The explicit local R0 seed path remains separate; deployed catalogs require publication and G3.
+A successful admission lasts no longer than its registration or delivery receipt. Report expiry is its freshness window at admission, not permission to reuse that report for another challenge. Registration and delivery-test changes invalidate gates and schedule new checks. Runtime catalog selection also checks current registration/source/delivery identities, so mismatched stored evidence cannot become routable.
 
 ## Failure and recovery
 

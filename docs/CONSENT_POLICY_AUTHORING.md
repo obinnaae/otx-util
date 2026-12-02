@@ -8,7 +8,7 @@ POST /v1/orgs/{org}/studio/consent/resolve accepts a Studio {document}. It retur
 
 The offering retains its canonical consent_level, consent_media and approval_valid_seconds fields. Optional consent_options adds required, methods, max_uses, subject_source and tighter eligibility. Omitted fields preserve legacy seed digests. The OTP profile requires required=true, methods=[OTP], max_uses=1 and subject_source=CONSENT_CONTACT. A supplied sector must exist in the regime and permit every purpose. A governance-assigned sector is authoritative; an author cannot override it with a different, weaker sector. The offering resolver and runtime regime enforcement use the same shared checks.
 
-A no-consent request forbidden by the regime returns REGIME_FLOOR_VIOLATION. In R3 a permitted purpose and basis also require a volume cap, contact budget and two designated approvers. A lawful-basis approval is never inferred from a vocabulary entry.
+A no-consent request forbidden by the regime returns REGIME_FLOOR_VIOLATION. For lawful-basis processing, a permitted purpose and basis also require a volume cap, contact budget and two designated approvers. A lawful-basis approval is never inferred from a vocabulary entry.
 
 ## Eligibility and delivery
 

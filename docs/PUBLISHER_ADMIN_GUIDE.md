@@ -2,7 +2,9 @@
 
 Use this guide to take a Publisher workspace from first sign-in to a signed answer that an eligible Consumer can actually buy. The worked example is an occupancy check. The publisher keeps the contact index and usage records, evaluates a rule locally, and returns a bounded answer such as `ACTIVE_RESIDENTIAL` with `HIGH` confidence.
 
-Start in **sandbox**. Ask the installation operator for the Console URL, environment, country, release verification key and approved release package, service origins and trusted CA. Use your own enrolled work identity. Set `OPENCHEQUE_CHECKOUT` to the absolute path of this customer repository.
+Start in **sandbox**. Ask the installation operator for the Console URL, environment, country, release verification key and approved release package, service origins and trusted CA. Use your own enrolled work identity. Set `CUSTOMER_KIT` to the directory where you cloned the customer kit.
+
+Use the [onboarding handoff](BEFORE_YOU_BEGIN.md) to collect your installation-specific inputs and set `CUSTOMER_KIT`. Keep an organisation’s private files in its own environment.
 
 ## 1. Establish your workspace and designate owners
 
@@ -18,21 +20,22 @@ Start in **sandbox**. Ask the installation operator for the Console URL, environ
 
 ## 3. Connect the organisation key and publisher node
 
-Set `OPENCHEQUE_CHECKOUT` to the reviewed checkout and `ORG_DOMAIN` to the exact DNS-verified domain. Run publisher commands in a private directory on the custodian-controlled Linux host with the shipping `oc` CLI. Use a fresh output path for each signed artifact. Choose a signer for **this organisation and environment**. Its configuration names the signing adapter and arguments. [Signer configuration](../deploy/signer.example.json)
+Set `CUSTOMER_KIT` to your copy of the customer kit and `ORG_DOMAIN` to the exact DNS-verified domain. Run publisher commands in a private directory on the custodian-controlled Linux host with the verified `oc` CLI. Use a fresh output path for each signed artifact. Choose a signer for **this organisation and environment**. Its configuration names the signing adapter and arguments. [Signer configuration](../deploy/signer.example.json)
 
 **Plain Linux with SoftHSM2.** The [plain Linux walkthrough](#plain-linux-signer-walkthrough) covers a new publisher’s token, verified domain, signed offering and production custody decision. After verifying the key, return here at step 2 for the node setup.
 
 **PKCS#11 HSM.** Follow [Use a publisher-owned PKCS#11 HSM](PKCS11_SIGNER.md) to select or provision the non-exportable Ed25519 pair, install the adapter, and set `ORG_SIGNER`. After creating the public files, resume at step 1 below to publish and verify the fingerprint. Keep using that signer configuration for node enrolment and offering publication.
 
-**OpenBao Transit.** The development provider adapter is [bao-signer.py](../tools/bao-signer.py). Its configuration takes the HTTPS OpenBao URL, CA file, Kubernetes auth role, projected workload JWT file and Transit key name. Obtain the URL, role, trust bundle and JWT mount from the custodian operator. Run the following on the authorised signing workload. It creates configuration references in a private directory. The adapter creates the non-exportable Ed25519 key in Transit when authorised. Keep this key dedicated to the publisher organisation.
+**OpenBao Transit.** Use [bao-signer.py](../tools/bao-signer.py). Its configuration takes the HTTPS OpenBao URL, CA file, Kubernetes auth role, projected workload JWT file and Transit key name. Obtain the URL, role, trust bundle and JWT mount from the custodian operator. Run the following on the authorised signing workload. It creates configuration references in a private directory. The adapter creates the non-exportable Ed25519 key in Transit when authorised. Keep this key dedicated to the publisher organisation.
+
+The [signer JSON example](../deploy/signer.example.json) shows the provider command format using paths relative to the kit root. The command below records absolute paths from your installation, so `oc` can invoke the signer from any working directory.
 
 ~~~bash
 umask 077
 jq -n --arg url "$BAO_ADDRESS" --arg ca "$BAO_CA_FILE" --arg role "$BAO_ROLE" \
   --arg jwt "$WORKLOAD_JWT_FILE" --arg key "$ORG_TRANSIT_KEY" \
   '{url:$url,ca_file:$ca,role:$role,jwt_file:$jwt,key:$key}' > bao-org.json
-jq -n --arg adapter "$OPENCHEQUE_CHECKOUT/tools/bao-signer.py" --arg cfg "$PWD/bao-org.json" \
-  '{command:"python3", args:[$adapter,$cfg]}' > org-signer.json
+python3 "$CUSTOMER_KIT/tools/configure-signer.py" bao bao-org.json org-signer.json
 ORG_SIGNER="$PWD/org-signer.json"
 ~~~
 
@@ -95,9 +98,9 @@ oc connect delivery test "$NODE_CONFIG" "$CONSENT_ORIGIN" ./sandbox-delivery.jws
 For Kubernetes, the operator supplies the approved context and a dedicated namespace with a working ESO SecretStore. Prepare a protected values file from the publisher example. Populate the provider references, signed configuration and digests before requesting the token. After projecting the token and registration, use these commands for the deployment part of step 5. Update the values and configuration revision when installing the first offering. Run the delivery test above once the node is ready.
 
 ~~~bash
-helm --kube-context "$KUBE_CONTEXT" template publisher-node "$OPENCHEQUE_CHECKOUT/charts/opencheque" \
+helm --kube-context "$KUBE_CONTEXT" template publisher-node "$CUSTOMER_KIT/charts/opencheque" \
   --namespace "$PUBLISHER_NAMESPACE" -f "$PUBLISHER_VALUES" > /dev/null
-helm --kube-context "$KUBE_CONTEXT" upgrade --install publisher-node "$OPENCHEQUE_CHECKOUT/charts/opencheque" \
+helm --kube-context "$KUBE_CONTEXT" upgrade --install publisher-node "$CUSTOMER_KIT/charts/opencheque" \
   --namespace "$PUBLISHER_NAMESPACE" -f "$PUBLISHER_VALUES" --wait --timeout 5m
 kubectl --context "$KUBE_CONTEXT" -n "$PUBLISHER_NAMESPACE" rollout status deployment/publisher-node --timeout=5m
 ~~~
@@ -138,18 +141,18 @@ For production, the publisher's security owner must decide whether this meets it
 
 ### 1. Create the token and key once
 
-Install SoftHSM2 with Ed25519 support, OpenSC, OpenSSL, jq, curl, dig and CPython 3.11+ with venv. On Debian or Ubuntu the relevant packages include `softhsm2 opensc openssl jq curl dnsutils python3-venv`. Install the shipping **OpenCheque** `oc` on the signing account's PATH from your [verified release](RELEASE_AND_NODE_INSTALLATION.md) and use a reviewed checkout containing `tools/pkcs11-signer.py` and its dependency lock. Run the following in **one new Bash shell** as the dedicated signing account. The shell exits on an error. A pre-existing signer directory also stops first-time setup. Use the reopening instructions in step 4 for an existing key.
+Install SoftHSM2 with Ed25519 support, OpenSC, OpenSSL, jq, curl, dig and CPython 3.11+ with venv. On Debian or Ubuntu the relevant packages include `softhsm2 opensc openssl jq curl dnsutils python3-venv`. Install the **OpenCheque** `oc` on the signing account's PATH from your [verified release](RELEASE_AND_NODE_INSTALLATION.md) and use a reviewed checkout containing `tools/pkcs11-signer.py` and its dependency lock. Run the following in **one new Bash shell** as the dedicated signing account. The shell exits on an error. A pre-existing signer directory also stops first-time setup. Use the reopening instructions in step 4 for an existing key.
 
 ~~~bash
 set -euo pipefail
 umask 077
 read -r -p 'Verified workspace domain: ' ORG_DOMAIN
 read -r -p 'Workspace environment (sandbox or production): ' OC_ENVIRONMENT
-read -r -p 'Absolute path to the approved OpenCheque checkout: ' OPENCHEQUE_CHECKOUT
+read -r -p 'Directory containing your copy of otx-util: ' CUSTOMER_KIT
 read -r -p 'Absolute private directory for the operational PIN, outside the token backup: ' PIN_BASE
 [[ "$ORG_DOMAIN" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]]
 [[ "$OC_ENVIRONMENT" == sandbox || "$OC_ENVIRONMENT" == production ]]
-[[ "$OPENCHEQUE_CHECKOUT" == /* && -r "$OPENCHEQUE_CHECKOUT/tools/pkcs11-signer.py" ]]
+[[ "$CUSTOMER_KIT" == /* && -r "$CUSTOMER_KIT/tools/pkcs11-signer.py" ]]
 [[ "$PIN_BASE" == /* && -d "$PIN_BASE" && -O "$PIN_BASE" ]]
 pin_dir_mode=$(stat -Lc %a -- "$PIN_BASE")
 (( (8#$pin_dir_mode & 077) == 0 ))
@@ -161,7 +164,7 @@ mkdir -m 700 tokens
 export SOFTHSM2_CONF="$SIGNER_DIR/softhsm2.conf"
 printf 'directories.tokendir = %s\nobjectstore.backend = file\n' "$SIGNER_DIR/tokens" > "$SOFTHSM2_CONF"
 python3 -m venv signer-venv
-signer-venv/bin/python -m pip install --require-hashes -r "$OPENCHEQUE_CHECKOUT/tools/pkcs11-requirements.lock"
+signer-venv/bin/python -m pip install --require-hashes -r "$CUSTOMER_KIT/tools/pkcs11-requirements.lock"
 ~~~
 
 Use an existing owner-only directory for `PIN_BASE`, such as one provisioned for this account by the host credential manager. Keep the same PIN-file path on restart. If the directory is in memory, arrange for the credential manager or an authorised operator to supply the PIN there again after boot.
@@ -198,10 +201,8 @@ PKCS11_PIN_FILE="$PIN_BASE/$OC_ENVIRONMENT-$ORG_DOMAIN.pin"
 jq -n --arg m "$PKCS11_MODULE" --arg s "$PKCS11_TOKEN_SERIAL" \
   --arg id "$PKCS11_KEY_ID" --arg p "$PKCS11_PIN_FILE" \
   '{module:$m,token_serial:$s,key_id:$id,pin_file:$p}' > pkcs11-org.json
-jq -n --arg env "$(type -P env)" --arg store "SOFTHSM2_CONF=$SOFTHSM2_CONF" \
-  --arg python "$SIGNER_DIR/signer-venv/bin/python" \
-  --arg adapter "$OPENCHEQUE_CHECKOUT/tools/pkcs11-signer.py" --arg cfg "$SIGNER_DIR/pkcs11-org.json" \
-  '{command:$env,args:[$store,$python,$adapter,$cfg]}' > org-signer.json
+python3 "$CUSTOMER_KIT/tools/configure-signer.py" pkcs11 pkcs11-org.json org-signer.json \
+  --python "$SIGNER_DIR/signer-venv/bin/python" --softhsm-config "$SOFTHSM2_CONF"
 ORG_SIGNER="$SIGNER_DIR/org-signer.json"
 oc admin init-org-key "$ORG_SIGNER" "$ORG_DOMAIN" ./org-public
 jq '{https,dns}' ./org-public/publication.json

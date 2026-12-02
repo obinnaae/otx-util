@@ -1,8 +1,8 @@
 # Consumer-owned REST vault resolution
 
-resolves opaque subject_ref and publisher_id inside the subscriber Gateway before catalog, consent or publisher calls. An unknown reference returns HTTP 404 SUBJECT_REF_UNKNOWN. This necessarily contacts the configured vault to establish absence; no downstream verification/consent traffic follows. Malformed references are rejected before even that vault call.
+Your Subscriber Gateway resolves the opaque `subject_ref` and `publisher_id` with your vault before catalog, consent or publisher calls. An unknown reference returns HTTP 404 SUBJECT_REF_UNKNOWN. This necessarily contacts the configured vault to establish absence; no downstream verification/consent traffic follows. Malformed references are rejected before even that vault call.
 
-The Gateway service's vault path accepts a strict REST configuration object; see [deployment example](../deploy/vault-resolver.example.json). The legacy synthetic array is restricted to sandbox and remains available for isolated component fixtures. Production uses the consumer's HTTPS resolver. Business data and provider implementation remain under consumer custody.
+Set the Gateway’s `vault` property to the mounted path of your resolver configuration. Use the [HTTPS resolver example](../deploy/vault-resolver.example.json). Supply a CA and a read-only bearer credential with access to the intended subject mappings.
 
 ## Wire contract
 

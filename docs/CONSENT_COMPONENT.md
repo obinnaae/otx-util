@@ -24,7 +24,7 @@ Import mountConsent from @opencheque/gateway/consent and bundle @opencheque/gate
       onApproved: () => continueHumanJourney(),
     });
 
-The bff symbol above is your application's authenticated same-origin adapter, not a supplied bypass. Every callback must check the user's ownership of the case, authentication and CSRF protection. Use HttpOnly/Secure/SameSite cookies, reject cross-origin mutation, bound request bodies and do not log contact/code values. Do not accept an arbitrary case ID from the browser and forward it with a shared privileged credential. OIDC authentication is provider-neutral; production may replace the development Keycloak issuer by configuration.
+Implement the `bff` calls on your authenticated, same-origin backend. Every callback must check the user's ownership of the case, authentication and CSRF protection. Use HttpOnly/Secure/SameSite cookies, reject cross-origin mutation, bound request bodies and do not log contact/code values. Do not accept an arbitrary case ID from the browser and forward it with a shared privileged credential. OIDC authentication is provider-neutral; production may replace the development Keycloak issuer by configuration.
 
 Resolve human-entered contact values into opaque references within the consumer's private vault, scoped to the correct publisher and user. The Gateway contact endpoint verifies the reference and updates only the consent contact; it does not change the subject's original private verification inputs. Saved contacts contain {reference, label}; labels should be masked. The offeringLabels map must come from trusted catalogue metadata. Notices are always server-frozen template text; never compose a new legal notice in browser code.
 

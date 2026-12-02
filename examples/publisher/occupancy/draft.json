@@ -1,0 +1,49 @@
+{
+  "offering": {
+    "id": "sample-occupancy-v1",
+    "publisher_id": "example-publisher",
+    "claim": "UtilityOccupancyV1@1.2.0",
+    "purposes": [
+      "KYC_ADDRESS_VERIFICATION"
+    ],
+    "currency": "USD",
+    "price_minor": 25,
+    "consent_level": "CB1",
+    "consent_media": [
+      "EMAIL"
+    ],
+    "approval_valid_seconds": 300,
+    "param_sets": {
+      "STANDARD": {}
+    },
+    "outputs": {
+      "OCCUPANCY": [
+        "ACTIVE_RESIDENTIAL",
+        "NOT_CONFIRMED"
+      ],
+      "CONFIDENCE": [
+        "HIGH",
+        "MEDIUM",
+        "LOW"
+      ]
+    },
+    "rules": [
+      {
+        "when": "record != null && record.service_status_code == 1 && record.active_occupancy_days_90d >= 60",
+        "emit": {
+          "OCCUPANCY": "ACTIVE_RESIDENTIAL",
+          "CONFIDENCE": "HIGH"
+        }
+      }
+    ],
+    "negative": {
+      "OCCUPANCY": "NOT_CONFIRMED",
+      "CONFIDENCE": "LOW"
+    },
+    "max_entropy_bits": 1
+  },
+  "record_schema": {
+    "service_status_code": "int",
+    "active_occupancy_days_90d": "int"
+  }
+}

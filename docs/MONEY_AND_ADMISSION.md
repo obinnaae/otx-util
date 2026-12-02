@@ -64,7 +64,7 @@ forward. Agent credentials must retain their signed agent identity when
 starting consent.
 
 SMS confirmation uses a signed publisher submission receipt sealed to the
-Consent Service with the existing oc-core HPKE protocol. The relay's uniform
+Consent Service using HPKE. The relay's uniform
 delivery acknowledgement never authorizes a fee. Status queries are signed,
 nonce-bound and authenticated; known and unknown message identifiers return
 equal-size encrypted envelopes with the same response floor. The publisher
@@ -101,7 +101,7 @@ Organisation finance administrators can set daily and calendar-month caps and
 edit or revoke API/agent clients from the wallet console. Client creation and
 credential rotation remain developer/administrator operations. Every mutation
 requires a human session, CSRF and current membership; organisation changes and
-the shipping client editors use revision checks. The legacy client PATCH accepts
+the client editors use revision checks. The legacy client PATCH accepts
 an omitted revision for compatibility; integrations should supply it.
 
 All periods use UTC. Captured verification and consent fees count by capture time;
@@ -110,7 +110,7 @@ before a boundary. Effective organisation caps are the lower of the tenant
 override and platform ceiling. A null organisation override inherits the ceiling.
 Agent calls additionally obey platform agent daily/monthly ceilings. Zero stops
 new paid admissions; lowering a cap never cancels an already admitted settlement.
-Production remains locked.
+Production requires the installation’s go-live approval.
 
 Each client also has a bounded agent consent-session quota per UTC day (default
 1,000; zero disables new agent sessions). The wallet transaction serializes the

@@ -1,0 +1,28 @@
+{
+  "contacts": [
+    {
+      "contact_key": "resident@example.invalid",
+      "contact_type": "EMAIL",
+      "record_id": "sample-1",
+      "contact_role": "HOLDER",
+      "status": "ACTIVE",
+      "verified_at": null,
+      "last_delivered_at": null,
+      "contact_since": null,
+      "sim_swap_at": null
+    }
+  ],
+  "claims": {
+    "UtilityOccupancyV1": [
+      {
+        "record_id": "sample-1",
+        "premise_address_key": "sample premise",
+        "active_occupancy_days_90d": 71,
+        "avg_daily_kwh_milli": 2500,
+        "evening_load_ratio_bps": 3100,
+        "account_tenure_days": 150,
+        "service_status_code": 1
+      }
+    ]
+  }
+}

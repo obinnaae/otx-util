@@ -1,6 +1,7 @@
 {
-  "command": "/opt/custodian/bin/kms-signer",
+  "command": "python3",
   "args": [
-    "/run/custodian/signer-config.json"
+    "tools/bao-signer.py",
+    "bao-org.json"
   ]
 }

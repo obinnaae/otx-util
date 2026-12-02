@@ -9,8 +9,18 @@ from pathlib import Path
 from opencheque import GatewayClient, models, verify_receipt
 
 
+def require_settings(*names):
+    missing = [name for name in names if not os.environ.get(name)]
+    if missing:
+        raise SystemExit("Set the following before running this command: " + ", ".join(missing))
+
+
 def checked_answer(args):
-    bundle = json.loads(args.bundle.read_text())
+    require_settings("PUBLISHER_ROOT", "SWITCHBOARD_LOG_ROOT", "OC_ENVIRONMENT", "RELEASE_DIGEST")
+    try:
+        bundle = json.loads(args.bundle.read_text())
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        raise SystemExit("Choose a readable JSON bundle exported by the evidence command.") from None
     verdict = verify_receipt(
         bundle,
         args.receipt_id,
@@ -64,9 +74,19 @@ def main():
     check.add_argument("--offering", required=True)
     args = parser.parse_args()
     if args.action == "check":
-        print(json.dumps(checked_answer(args)))
+        try:
+            answer = checked_answer(args)
+        except FileNotFoundError:
+            raise SystemExit("Install the verified oc executable and add it to PATH.") from None
+        except ValueError:
+            raise SystemExit("The receipt verifier rejected the evidence. Check the bundle and trusted inputs.") from None
+        print(json.dumps(answer))
         return
-    token = Path(os.environ["OC_GATEWAY_TOKEN_FILE"]).read_text().strip()
+    require_settings("OC_GATEWAY_URL", "OC_GATEWAY_TOKEN_FILE", "OC_GATEWAY_CA")
+    try:
+        token = Path(os.environ["OC_GATEWAY_TOKEN_FILE"]).read_text().strip()
+    except (OSError, UnicodeError):
+        raise SystemExit("Set OC_GATEWAY_TOKEN_FILE to the readable application-token file on your backend.") from None
     with GatewayClient(
         os.environ["OC_GATEWAY_URL"], token, ca_bundle=os.environ["OC_GATEWAY_CA"]
     ) as gateway:

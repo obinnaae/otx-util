@@ -4,7 +4,7 @@ Claim Studio and oc notice preview use the same deterministic renderer. Every pr
 
 ## Template contract
 
-An optional notice bundle lives in the canonical Offering and therefore changes its signed digest. It contains a versioned id, locale-specific SMS/email/hosted templates, translated purpose labels and explicit SMS variable limits. The bundled base template is pending DPO review. DPO may edit notice fields on an existing draft; it cannot change the claim, sector, price or buyer restrictions.
+An optional notice bundle lives in the canonical Offering and therefore changes its signed digest. It contains a versioned id, locale-specific SMS/email/hosted templates, translated purpose labels and explicit SMS variable limits. Have your privacy owner review the supplied template and translations for your offering. DPO may edit notice fields on an existing draft; it cannot change the claim, sector, price or buyer restrictions.
 
 Supported substitutions are consumer, publisher, purpose, offerings, masked_inputs, code, details, withdraw, validity and anti_sharing, delimited with braces. Substitution is one pass: a consumer name containing {code} remains literal text. Unknown variables, unmatched braces and missing required fields are refused. Hosted templates must not contain the code variable. All declared locales must include labels for every offering purpose. Missing selected translations return NOTICE_TRANSLATION_MISSING or NOTICE_PURPOSE_TRANSLATION_MISSING.
 

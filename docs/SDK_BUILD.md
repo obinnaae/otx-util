@@ -1,6 +1,6 @@
 # Install the Gateway SDKs
 
-Use the shipping SDKs on the consumer backend. Package them for your own application registry or install from this reviewed checkout. The browser consent component delegates authenticated calls to your backend.
+Install the Gateway SDK on your consumer backend. Package them for your own application registry or install from this reviewed checkout. The browser consent component delegates authenticated calls to your backend.
 
 ## Python
 

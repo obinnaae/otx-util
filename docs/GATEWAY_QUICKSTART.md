@@ -6,13 +6,14 @@ Use the verified customer runtime and SDK to complete one consented answer throu
 
 Use a sandbox consumer organisation with test credits, an active API client, a running consumer-owned Gateway, its trusted CA, and a vault subject reference for a synthetic beneficiary. Choose an available publisher and purpose from the catalogue. The publisher must have a valid registration, installed offering, current canary admission and working consent delivery. Confirm the consumer's class, jurisdiction and purpose are eligible.
 
-The application-to-Gateway credential is a separate server-side credential. The Gateway owns its Switchboard OAuth/DPoP exchange, private vault resolution, sealing and receipt validation. Do not substitute the API client secret for this credential. Mount credentials and CA trust from Kubernetes Secrets supplied through External Secrets Operator; OpenBao and Keycloak provide the development implementations. Production OIDC and secret-provider choices remain configuration. Never disable TLS verification or send the Gateway credential to browser JavaScript.
+Keep the application-to-Gateway credential on your backend. The Gateway uses a separate OAuth client for its calls to the exchange. Mount each credential and the trusted CA from your organisation’s secret provider. Give the browser only the case data and hosted consent controls it needs.
 
-## Minutes 0–3: install and read the catalogue
+## Install and read the catalogue
 
-From a reviewed checkout on the designated build host:
+From the customer kit directory on your application development machine, install the SDK you plan to use.
 
-    python -m pip install ./sdk/python
+    python3 -m venv "$HOME/oc-gateway-venv"
+    "$HOME/oc-gateway-venv/bin/python" -m pip install ./sdk/python
 
 Or build and install the TypeScript package:
 
@@ -22,15 +23,18 @@ Or build and install the TypeScript package:
 
 These commands install local artifacts; the packages are not published to public registries. Package consumers should use their internal artifact registry and lock dependencies. Use Node.js 22 or newer and Python 3.11 or newer.
 
-Python (inside your authenticated application backend):
+Set `OC_GATEWAY_URL` to your Gateway HTTPS origin, `OC_GATEWAY_TOKEN_FILE` to your protected app-token file and `OC_GATEWAY_CA` to the CA bundle trusted for that origin. For Node.js with a private CA, set `NODE_EXTRA_CA_CERTS="$OC_GATEWAY_CA"` before launching the process.
 
+Python, on your authenticated application backend:
+
+    import os
     from pathlib import Path
     from opencheque import GatewayClient, models
 
     gateway = GatewayClient(
-        "https://your-gateway.example",
-        Path("/run/secrets/gateway-app-token").read_text().strip(),
-        ca_bundle="/run/secrets/gateway-ca.pem",
+        os.environ["OC_GATEWAY_URL"],
+        Path(os.environ["OC_GATEWAY_TOKEN_FILE"]).read_text().strip(),
+        ca_bundle=os.environ["OC_GATEWAY_CA"],
     )
     offerings = gateway.list_offerings()
 
@@ -39,15 +43,17 @@ TypeScript (server only; use platform trust or NODE_EXTRA_CA_CERTS for the priva
     import {readFileSync} from "node:fs";
     import {GatewayClient} from "@opencheque/gateway";
 
+    const {OC_GATEWAY_URL, OC_GATEWAY_TOKEN_FILE} = process.env;
+    if (!OC_GATEWAY_URL || !OC_GATEWAY_TOKEN_FILE) throw new Error("Set the Gateway origin and token file");
     const gateway = new GatewayClient({
-      baseUrl: "https://your-gateway.example",
-      token: readFileSync("/run/secrets/gateway-app-token", "utf8").trim(),
+      baseUrl: OC_GATEWAY_URL,
+      token: readFileSync(OC_GATEWAY_TOKEN_FILE, "utf8").trim(),
     });
     const catalogue = await gateway.listOfferings();
 
 Select an eligible offering and its permitted purpose. No catalogue entry proves that the beneficiary exists.
 
-## Minutes 3–8: open the case and obtain human consent
+## Open the case and obtain human consent
 
 Python:
 
@@ -74,7 +80,7 @@ Bind each case to the authenticated user on your backend. When the user returns,
 
 TypeScript uses `openCase`, `requestConsent` and `getConsentStatus` with the same case fields. Existing integrations that collect codes through their own interface can continue to use the [embedded consent component](CONSENT_COMPONENT.md).
 
-## Minutes 8–12: verify once and retain receipts
+## Verify once and retain receipts
 
 Persist a unique idempotency key with the application's operation **before** forwarding:
 
@@ -99,7 +105,7 @@ Optional offline signature check using the shared Rust cryptography:
 
 Supply the Node key from independently validated registration evidence and the receipt identifier retained with the original result. This command verifies the receipt hash, JWS type and Node signature and prints binding metadata without answer outputs. It does **not** independently establish registration validity, release-log inclusion, freshness or billing; full offline evidence-bundle validation remains the separate scope.
 
-## Minutes 12–15: errors and wallet evidence
+## Errors and wallet evidence
 
 Confirm the capture in the sandbox wallet ledger. Use an isolated test case with exhausted funds/caps to observe 402 INSUFFICIENT_FUNDS or 429 SPEND_CAP_REACHED. Neither refusal should contact a publisher or messaging provider. Never empty a shared team's wallet to run this check.
 

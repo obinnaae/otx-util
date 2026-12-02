@@ -1,6 +1,6 @@
 # Signed consent delivery and hosted approval
 
-extends the shipping Consent Service, Gateway and Publisher Node protocol. It uses the same signed offering, policy resolver and notice renderer as Studio preview. The explicit local operator lab retains legacy notices; deployed configurations require signed notice bundles. Production access remains locked behind the later release gates.
+Use the signed consent policy to show the beneficiary who is asking, which checks are proposed, the permitted purpose and when approval expires. Use the hosted page for the beneficiary’s confirmation and decision.
 
 ## Notice and token contract
 
@@ -32,11 +32,11 @@ Only encrypted pending request material is persisted for restart-safe hosted con
 
 Pending sessions expire after 15 minutes. Codes expire after 10 minutes or the session deadline, whichever comes first. Approval validity is the strictest selected offering policy. The Gateway bills and evaluates only the subset actually approved, while central single-use consent enforcement and withdrawal remain mandatory.
 
-The bundled hosted invitation/UI supports English and French when the complete presentation pack and signed notice translations are activated (CFG-05). Unsupported or incomplete locales are refused before delivery. Private capabilities must be redacted from ingress/access logs and excluded from analytics and third-party assets.
+The bundled hosted invitation/UI supports English and French when the complete presentation pack and signed notice translations are activated. Unsupported or incomplete locales are refused before delivery. Private capabilities must be redacted from ingress/access logs and excluded from analytics and third-party assets.
 
 ## Hosted send retries
 
-The shipping hosted page supplies an idempotency key for each confirmation/resend or email fallback. The Consent Service stores a keyed, domain-separated request tag in the same transaction as the send-count/code transition. Exact retries acknowledge the existing transition without another message or budget increment, including after restart; reusing the key with different contact, selection or operation returns RESEND_IDEMPOTENCY_CONFLICT.
+The hosted page supplies an idempotency key for each confirmation/resend or email fallback. The Consent Service stores a keyed, domain-separated request tag in the same transaction as the send-count/code transition. Exact retries acknowledge the existing transition without another message or budget increment, including after restart; reusing the key with different contact, selection or operation returns RESEND_IDEMPOTENCY_CONFLICT.
 
 Only an opaque operation ID/kind is kept in browser session storage, under a hash of the page path. No contact, code or capability is copied into that record. A response loss retains the operation key until the server acknowledges it or status confirms the same transition. If session storage is unavailable, the page still retains the key in memory; reload recovery then depends on reading current server state. The UI uses the server resend deadline and never automatically sends another code.
 

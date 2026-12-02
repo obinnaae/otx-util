@@ -5,39 +5,9 @@ interfaces under one purpose. Each item has an identifier, a SemVer range and
 a required/optional flag. A publisher runs it when its admitted offerings satisfy
 the required items. One call always names one publisher.
 
-## Publish through governance
+## Select a program
 
-A fresh MFA/CSRF-protected governance session posts:
-
-~~~http
-POST /v1/governance/programs/utility-trust-v1
-~~~
-
-~~~json
-{
-  "publisher_id": "chosen-publisher",
-  "document": {
-    "id": "utility-trust-v1",
-    "name": "Utility trust",
-    "purpose": "KYC_ADDRESS_VERIFICATION",
-    "items": [
-      {"id": "occupancy", "claim": "UtilityOccupancyV1", "version": "^1", "required": true}
-    ]
-  }
-}
-~~~
-
-Publication must resolve to an admitted sandbox publisher and a nonempty consent
-media intersection. Consumer and publisher tenant roles do not grant Opencheque
-governance authority. The Switchboard signs the definition with its configured
-control-plane signing key using oc-core and oc-program+jwt; the immutable registry
-and audit record retain that exact signature. Reusing an identifier is refused.
-Use a new versioned identifier for a changed definition. Production remains locked.
-
-Definitions name claim interfaces, never a collection of publisher routes.
-If multiple offerings match an item, resolution fails until the caller specifies
-the intended offering in offering_ids (or the publishing operator in offerings).
-There is no hidden cheapest-provider choice or cross-publisher fan-out.
+Read the signed definition in your Gateway catalogue. Confirm its ID, purpose, required items and supported claim versions with the publisher. If several offerings match the same item, specify your selected offering IDs. To propose a new interface or adopt a program in your publisher workspace, follow the [sector program guide](SECTOR_PROGRAMS.md).
 
 ## Discover and call through REST or MCP
 

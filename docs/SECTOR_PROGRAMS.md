@@ -36,7 +36,7 @@ oc claim adopt --test node.json private-synthetic-cases.json signed-report.json
 
 ## Coverage, version changes and demand
 
-Governance installs a revisioned market-share policy at `PUT /v1/governance/sector-markets/{family}/{country}`. Set `shares_bps` by verified brand ID, the public HTTPS source and observation date, active and generally available thresholds, and monthly demand thresholds. Shares sum to at most 10,000 basis points. Production rejects policies labelled synthetic. An unconfigured market displays unmeasured coverage. Each published program ID pins one family, version and country.
+Review the coverage tier, market observation date and source for the selected program and country. Unmeasured coverage means an applicable market policy has not been configured. Ask the installation operator about missing coverage. Each published program ID pins a family, version and country.
 
 A coverage subscription delivers `coverage.changed` through the existing notification service. The signed webhook includes the current percentage in basis points, tier, market date and live publisher IDs. It responds to admission, pause, lapse and recovery. Minor upgrades run a fresh source-backed canary before routing changes. A failed trial records rollback and leaves the previous pin available. Once the source is repaired, the custodian can retry the upgrade checks from its adoption panel. A breaking major needs a published retirement date. Consumers resolving an old pin and subscribed organisations receive the retirement notice. A newer pin awaiting publisher adoption returns `UPDATE_PENDING`. An expired pin returns `PROGRAM_RETIRED`.
 

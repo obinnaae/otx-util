@@ -2,9 +2,11 @@
 
 This walkthrough ends with your backend receiving one consented answer, checking its receipt and finding the corresponding USD charge. Use a **Consumer** organisation separate from the counterparty following the [publisher guide](PUBLISHER_ADMIN_GUIDE.md). An administrator owns workspace setup, a developer owns the private Gateway, Finance owns the wallet and the beneficiary decides whether to share an answer.
 
+Use the [onboarding handoff](BEFORE_YOU_BEGIN.md) to collect your installation-specific inputs and set `CUSTOMER_KIT`. Keep an organisation’s private files in its own environment.
+
 ## 1. Open and verify the sandbox account
 
-1. Obtain the sandbox Console origin, country, trusted CA and designated consumer-owned Gateway origin from the installation operator. Use the invitation and HTTPS origins supplied for your own workspace. Set `OPENCHEQUE_CHECKOUT` to this repository’s absolute path. Register with your work email, verify it, enrol MFA and sign in. For an invitation, sign in with the exact invited address and accept. A founder registers one organisation and can activate **Consumer** under **Settings → Organisation accounts**. Select it and record its organisation ID and environment.
+1. Obtain the sandbox Console origin, country, trusted CA and designated consumer-owned Gateway origin from the installation operator. Use the invitation and HTTPS origins supplied for your own workspace. Set `CUSTOMER_KIT` to this repository’s absolute path. Register with your work email, verify it, enrol MFA and sign in. For an invitation, sign in with the exact invited address and accept. A founder registers one organisation and can activate **Consumer** under **Settings → Organisation accounts**. Select it and record its organisation ID and environment.
 2. Use **Settings → Users** to invite the developer/integration owner and finance owner using their exact work addresses on the registered domain. Open **Settings → Onboarding → Verify your domain**. Request the TXT challenge, publish its displayed name and value, wait for DNS, then verify before expiry. Use the active challenge after reloading. Record the verified domain.
 3. In **Verify the business**, enter the legal identity, country, domain, regulator/reference if applicable, business privacy email and class. Use the synthetic business identity provided for your sandbox. Select the incorporation document type, use **Attach sample PDF** when offered, and wait for a ready document before submitting. Follow field-level corrections or the additional-checks review. Have the authorised signatory open and accept the exact current agreement and notice versions. Check **Settings → Onboarding** for completed tasks.
 4. In the Consumer integrations workspace, open **purpose declarations**, choose an allowed purpose and save. The example uses `KYC_ADDRESS_VERIFICATION`. Confirm the operator-approved buyer class and country match the publisher's terms. A clean test KYB result can still have an ineligible class. Use an offering open to that class or ask the authorised reviewer to establish the correct classification from evidence.
@@ -20,20 +22,20 @@ This walkthrough ends with your backend receiving one consented answer, checking
 For Kubernetes, use the operator-reviewed Gateway values for this Consumer and environment. They identify the signed Gateway image, protected service identity and configuration mounts, the app credential, OAuth secret, trust bundle, vault binding and permitted network routes. Once the operator has provisioned ESO and the namespace, the consumer engineer can render the chart, deploy and confirm readiness before handing the HTTPS origin to the application team. Start from the [Gateway Helm values](../deploy/subscriber-gateway.example.yaml).
 
 ~~~bash
-helm --kube-context "$KUBE_CONTEXT" template subscriber-gateway "$OPENCHEQUE_CHECKOUT/charts/opencheque" \
+helm --kube-context "$KUBE_CONTEXT" template subscriber-gateway "$CUSTOMER_KIT/charts/opencheque" \
   --namespace "$CONSUMER_NAMESPACE" -f "$GATEWAY_VALUES" > /dev/null
-helm --kube-context "$KUBE_CONTEXT" upgrade --install subscriber-gateway "$OPENCHEQUE_CHECKOUT/charts/opencheque" \
+helm --kube-context "$KUBE_CONTEXT" upgrade --install subscriber-gateway "$CUSTOMER_KIT/charts/opencheque" \
   --namespace "$CONSUMER_NAMESPACE" -f "$GATEWAY_VALUES" --wait --timeout 5m
 kubectl --context "$KUBE_CONTEXT" -n "$CONSUMER_NAMESPACE" rollout status deployment/subscriber-gateway --timeout=5m
 ~~~
 
 ## 3. Obtain the first answer
 
-Run these commands on the **authorised consumer backend** using its private mounts. Your application must associate the case and any result with the authenticated person or workflow authorised to request it. Set `OPENCHEQUE_CHECKOUT` to the reviewed repository checkout. Use the consumer engineer’s Gateway HTTPS origin, app-token mount and trusted CA file for the three `OC_GATEWAY_*` variables below. Copy `PUBLISHER_ID` and `OFFERING_ID` from the publisher handoff and set `SUBJECT_REF` to the opaque identifier returned by the consumer’s vault team. Start with one required offering. Use the sandbox subject reference established in step 2. Keep the state directory private and use a fresh directory per case.
+Run these commands on the **authorised consumer backend** using its private mounts. Your application must associate the case and any result with the authenticated person or workflow authorised to request it. Set `CUSTOMER_KIT` to the customer kit directory. Use the consumer engineer’s Gateway HTTPS origin, app-token mount and trusted CA file for the three `OC_GATEWAY_*` variables below. Copy `PUBLISHER_ID` and `OFFERING_ID` from the publisher handoff and set `SUBJECT_REF` to the opaque identifier returned by the consumer’s vault team. Start with one required offering. Use the sandbox subject reference established in step 2. Keep the state directory private and use a fresh directory per case.
 
 ~~~bash
 set -euo pipefail
-cd "$OPENCHEQUE_CHECKOUT"
+cd "$CUSTOMER_KIT"
 python3 -m venv "$HOME/oc-admin-venv"
 "$HOME/oc-admin-venv/bin/python" -m pip install ./sdk/python
 PY="$HOME/oc-admin-venv/bin/python"

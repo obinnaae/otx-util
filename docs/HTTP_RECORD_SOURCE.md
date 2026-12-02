@@ -1,6 +1,6 @@
 # Mapped HTTPS record source
 
-connects the Publisher Node to an existing custodian API through a signed
+Connect your Publisher Node to your existing HTTPS API with a signed
 SourceBinding. The same RecordSource, eligibility rules, claim evaluation,
 consent checks, mapping canaries and signed G3 gate apply to HTTP and ODBC.
 Source records remain inside the custodian boundary; the Switchboard receives
@@ -81,8 +81,7 @@ A single bounded worker queue prevents unbounded thread or request growth.
 
 Supported authentication is bearer, basic (username_ref/password_ref), or an
 X-* header. Values come only from absolute file:// references. Mount them through
-External Secrets Operator from OpenBao in development or a chosen production
-provider. Values reload per request, so projected-secret rotation needs no code
+External Secrets Operator or your deployment’s secret manager. Values reload per request, so projected-secret rotation needs no code
 change. CA trust changes require a node restart. Credential contents are excluded
 from the binding digest and diagnostics; changing the mapping or reference itself
 requires a newly signed binding and canaries.

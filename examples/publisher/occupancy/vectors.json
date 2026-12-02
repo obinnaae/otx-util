@@ -1,0 +1,35 @@
+[
+  {
+    "name": "eligible_account",
+    "param_set": "STANDARD",
+    "record": {
+      "service_status_code": 1,
+      "active_occupancy_days_90d": 71
+    },
+    "expected": {
+      "OCCUPANCY": "ACTIVE_RESIDENTIAL",
+      "CONFIDENCE": "HIGH"
+    }
+  },
+  {
+    "name": "insufficient_activity",
+    "param_set": "STANDARD",
+    "record": {
+      "service_status_code": 1,
+      "active_occupancy_days_90d": 35
+    },
+    "expected": {
+      "OCCUPANCY": "NOT_CONFIRMED",
+      "CONFIDENCE": "LOW"
+    }
+  },
+  {
+    "name": "no_match",
+    "param_set": "STANDARD",
+    "record": null,
+    "expected": {
+      "OCCUPANCY": "NOT_CONFIRMED",
+      "CONFIDENCE": "LOW"
+    }
+  }
+]

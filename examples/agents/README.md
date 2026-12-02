@@ -1,7 +1,7 @@
 # OpenAI or Claude with a consumer-owned Gateway
 
 This example supports the official OpenAI Python SDK 3.60.0 (Responses API)
-and Anthropic Python SDK 2.14.0 (Messages API), using the shipping
+and Anthropic Python SDK 2.14.0 (Messages API), using the
 Gateway's MCP 2026-07-28 endpoint. It implements a local tool-use loop, so the
 Gateway stays on the consumer's private network. It does not require an
 internet-accessible Gateway or pass a Gateway credential to either model provider.
@@ -33,11 +33,11 @@ python3 -m venv .venv-agents
 .venv-agents/bin/python examples/agents/opencheque_agent.py \
   --provider openai \
   --gateway https://gateway.example.invalid/mcp \
-  --ca-file /run/trust/consumer-ca.pem \
-  --token-file /run/private/agent-access-token \
-  --api-key-file /run/private/model-api-key \
+  --ca-file "${OC_GATEWAY_CA:?trusted CA file}" \
+  --token-file "${AGENT_TOKEN_FILE:?delegated token file}" \
+  --api-key-file "${MODEL_API_KEY_FILE:?provider key file}" \
   --model YOUR_APPROVED_STABLE_MODEL \
-  --job /run/private/verification-job.json
+  --job "${JOB_FILE:?your job JSON file}"
 ~~~
 
 Public-CA deployments can omit --ca-file. Files must be inaccessible to group

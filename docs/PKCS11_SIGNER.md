@@ -4,18 +4,21 @@ A publisher can use its existing HSM to sign the organisation key proof, offerin
 
 ## 1. Identify the signing workload and token
 
-Use the custodian-controlled Linux workload where the shipping OpenCheque `oc` CLI will run. Install the vendor's trusted PKCS#11 shared library and any client or network configuration it requires. The workload needs CPython 3.11 or newer, a private working directory, and a dedicated HSM user with permission to use the organisation key. The adapter supports PIN-file login. Confirm that the token supports pure Ed25519, exposes the required key attributes, and permits signing after a user-session login. Use distinct keys and PIN mounts for each organisation and environment.
+Use the custodian-controlled Linux workload where the OpenCheque `oc` CLI will run. Install the vendor's trusted PKCS#11 shared library and any client or network configuration it requires. The workload needs CPython 3.11 or newer, a private working directory, and a dedicated HSM user with permission to use the organisation key. The adapter supports PIN-file login. Confirm that the token supports pure Ed25519, exposes the required key attributes, and permits signing after a user-session login. Use distinct keys and PIN mounts for each organisation and environment.
 
-Set these paths to the approved checkout, module and secret mount. The following are examples. The secret manager or host custodian supplies the PIN as a single UTF-8 line in an owner-only regular file, with mode `0400` or `0600`, readable by the signing process. A newline at the end is optional. In Kubernetes the vendor client and PIN mount must be accessible in the signing workload.
+Set `CUSTOMER_KIT` to your copy of otx-util. Ask your HSM administrator for the installed module path and the path where your signing account receives its PIN. The secret manager or host custodian supplies the PIN as a single UTF-8 line in an owner-only regular file, with mode `0400` or `0600`, readable by the signing process. A newline at the end is optional. In Kubernetes the vendor client and PIN mount must be accessible in the signing workload.
 
 ~~~bash
+set -euo pipefail
 umask 077
-export OPENCHEQUE_CHECKOUT=/opt/opencheque
-export PKCS11_MODULE=/opt/vendor/lib/libpkcs11.so
-export PKCS11_PIN_FILE=/run/secrets/publisher-hsm/user.pin
+export CUSTOMER_KIT="${CUSTOMER_KIT:-$HOME/otx-util}"
+read -r -p 'Absolute path to your installed PKCS#11 module: ' PKCS11_MODULE
+read -r -p 'Absolute path to your protected user-PIN file: ' PKCS11_PIN_FILE
+export PKCS11_MODULE PKCS11_PIN_FILE
+test -r "$CUSTOMER_KIT/tools/pkcs11-signer.py" && test -r "$PKCS11_MODULE" && test -r "$PKCS11_PIN_FILE"
 python3 -m venv "$PWD/signer-venv"
 "$PWD/signer-venv/bin/python" -m pip install --require-hashes \
-  -r "$OPENCHEQUE_CHECKOUT/tools/pkcs11-requirements.lock"
+  -r "$CUSTOMER_KIT/tools/pkcs11-requirements.lock"
 ~~~
 
 ## 2. Provision or identify the organisation key
@@ -46,19 +49,18 @@ In the private directory from step 1, set `PKCS11_TOKEN_SERIAL` to the exact pri
 ~~~bash
 : "${PKCS11_TOKEN_SERIAL:?set the exact token serial}" "${PKCS11_KEY_ID:?set the hex object ID}"
 : "${PKCS11_MODULE:?set the absolute module path}" "${PKCS11_PIN_FILE:?set the absolute PIN file path}"
-: "${OPENCHEQUE_CHECKOUT:?set the approved checkout}" "${ORG_DOMAIN:?set the verified domain}"
+: "${CUSTOMER_KIT:?set the approved checkout}" "${ORG_DOMAIN:?set the verified domain}"
 umask 077
 jq -n --arg module "$PKCS11_MODULE" --arg serial "$PKCS11_TOKEN_SERIAL" \
   --arg id "$PKCS11_KEY_ID" --arg pin "$PKCS11_PIN_FILE" \
   '{module:$module,token_serial:$serial,key_id:$id,pin_file:$pin}' > pkcs11-org.json
-jq -n --arg python "$PWD/signer-venv/bin/python" \
-  --arg adapter "$OPENCHEQUE_CHECKOUT/tools/pkcs11-signer.py" --arg cfg "$PWD/pkcs11-org.json" \
-  '{command:$python,args:[$adapter,$cfg]}' > org-signer.json
+python3 "$CUSTOMER_KIT/tools/configure-signer.py" pkcs11 pkcs11-org.json org-signer.json \
+  --python "$PWD/signer-venv/bin/python"
 ORG_SIGNER="$PWD/org-signer.json"
 
 # This initialisation checks possession and prints only the public response.
 printf '%s\n' '{"v":1,"operation":"create"}' | \
-  "$PWD/signer-venv/bin/python" "$OPENCHEQUE_CHECKOUT/tools/pkcs11-signer.py" "$PWD/pkcs11-org.json"
+  "$PWD/signer-venv/bin/python" "$CUSTOMER_KIT/tools/pkcs11-signer.py" "$PWD/pkcs11-org.json"
 ~~~
 
 The protocol's `create` operation resolves the pre-provisioned pair and verifies a challenge signature against its public key. A repeated call uses the same key. Missing, duplicate, mismatched or exportable keys fail the check. If login fails, check the token serial, PIN mount and vendor lockout policy before another attempt. A direct adapter invocation reports the failure category on stderr without printing the PIN.

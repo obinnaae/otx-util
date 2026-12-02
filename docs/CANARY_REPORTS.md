@@ -27,4 +27,4 @@ Each case runs three times with the node's response floor. Every sample must rem
 
 ## Admission boundary
 
-A CLI report is reviewable conformance evidence, not a direct admission toggle. [](AUTOMATIC_CANARY_GATE.md) requests fresh results from the registered running node, validates the signed response against its challenge and installed artifacts, requires the current CS-signed SMS delivery receipt, and records per-offering G3 admission. A valid report does not unlock production.
+Review the report locally with the publisher’s data owner. To make the offering discoverable, follow the [automatic sandbox canary gate](AUTOMATIC_CANARY_GATE.md). The running node must answer a fresh challenge with the admitted configuration and a current delivery test. Production has its own admission checks.

@@ -49,7 +49,7 @@ workloads:
       - {name: publisher-tls, mountPath: /run/tls}
       - {name: publisher-material, mountPath: /run/material}
       - {name: publisher-source-credentials, mountPath: /run/source-credentials}
-      # Private synthetic mapping and per-offering G3 fixtures, supplied by ESO.
+      # Mount your synthetic mapping and per-offering canary inputs from your secret store.
       - {name: publisher-canaries, mountPath: /run/canaries}
     configMounts:
       - {name: publisher-public, mountPath: /run/public}

@@ -2,7 +2,7 @@
 
 Register an organisation endpoint from Console → Notifications or POST /v1/orgs/{org}/webhooks with an HTTPS URL and events: consent.session.updated, wallet.low_balance and offering.changed. ADMIN, PLATFORM_ENGINEER, DEVELOPER and FINANCE may manage endpoints. Human mutations require the existing session/CSRF boundary. A one-time signing_secret is returned on creation/rotation; store it in the consumer's secret provider and never in browser storage, source or logs. Listing endpoints does not return it.
 
-The console's test action queues webhook.test through the same durable dispatcher, signature and delivery log. Email subscriptions use the existing mail adapter. Endpoint URLs must use HTTPS port 443 without credentials, query or fragment. DNS addresses are checked and pinned for each delivery; redirects are refused. Explicit development-only private-domain allowances do not apply to production.
+The console's test action queues webhook.test through the same durable dispatcher, signature and delivery log. Email subscriptions use the existing mail adapter. Endpoint URLs must use HTTPS port 443 without credentials, query or fragment. DNS addresses are checked and pinned for each delivery; redirects are refused. Register a publicly routable HTTPS endpoint for production.
 
 ## Events and privacy
 
@@ -11,8 +11,6 @@ Each body has v, id, type, organisation_id, environment, created_at and data. Th
 - consent.session.updated is emitted from the durable Consent Service lifecycle for PENDING, APPROVED, DECLINED and EXPIRED.
 - wallet.low_balance is opt-in. Finance/Admin sets threshold_minor through GET/PUT /v1/orgs/{org}/wallet/alerts, with environment=sandbox and expected_revision. Null disables it. The finance wallet panel exposes the same control. Subscribe to the event separately. The worker checks available cash + approved credit − all reservations against the threshold, under the wallet lock, and atomically records a notice and a rolling 24-hour cooldown per organisation/threshold. It evaluates batches of up to 100 wallets. A brief threshold crossing between evaluations is not guaranteed to produce an alert. Threshold changes, disabling/re-enabling and restarts do not bypass the existing cooldown for that threshold.
 - offering.changed invalidates cached catalogue metadata on publication, canary admission changes, binding/registration invalidation, regime notice/replacement and publisher liveness changes. The publisher receives its event; enabled consumer/BOTH subscriptions in the same region receive content-free copies through durable, keyset-paged fanout (100 organisations per batch). Subscriptions created after the source event are not entitled to historical replay. AVAILABLE describes a liveness change; it does not establish canary admission or eligibility. Re-read the catalogue and enforce current purpose/commercial policy.
-
-required a working low-balance producer, so threshold API/UI and cooldown support were brought forward from the later story. No production gate is unlocked by this dependency work.
 
 The historical offering.status registration name is accepted as an alias and stored as offering.changed. Existing subscriptions migrate to the new name. Already queued legacy bodies/signatures are immutable and may still arrive during their retry window; receivers with existing subscriptions should accept both until that queue drains.
 

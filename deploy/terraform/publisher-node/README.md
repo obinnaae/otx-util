@@ -1,6 +1,6 @@
 # Publisher node deployment
 
-This example uses the same Helm chart and mounted-file contracts as the development platform. Terraform does not provision a database, an identity provider, a signing key or a secret value. Use the publisher's existing cluster and secret provider; install ESO and reconcile required files first.
+Use this module to install your Publisher Node in an existing Kubernetes namespace with the Helm chart in this kit. Terraform does not provision a database, an identity provider, a signing key or a secret value. Use the publisher's existing cluster and secret provider; install ESO and reconcile required files first.
 
 1. Verify the release image and SBOM against the independently trusted release key using the release verification workflow. Pin the resulting image manifest digest in the workload values. A tag or image config digest is not sufficient.
 2. Prepare a publisher namespace, a SecretStore and ExternalSecrets for TLS, the node's signer/HPKE material, its signed registration, configuration and database credentials. Keep secret values outside chart values and Terraform state.

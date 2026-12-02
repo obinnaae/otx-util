@@ -1,6 +1,6 @@
 # Sandbox publication
 
-connects a current sandbox approval to an immutable publisher-signed manifest. Publication starts at `PENDING_CANARIES`. Only the canary gate can admit it into discovery and runtime planning; publishing, heartbeats and successful Studio simulations do not themselves satisfy G3. Production remains `LOCKED`.
+After Studio approves your sandbox draft, sign its exported offering and upload the signed manifest. Publication starts at `PENDING_CANARIES`. Only the canary gate can admit it into discovery and runtime planning; publishing, heartbeats and successful Studio simulations do not themselves satisfy G3. Production remains `LOCKED`.
 
 ## Author, sign and install
 
@@ -10,7 +10,7 @@ connects a current sandbox approval to an immutable publisher-signed manifest. P
 4. Import the same signed content on the publisher host using `oc claim import <node-config.json> <manifest.jws> <new-catalog.json>`. This verifies the organisation signature, publisher identity and output contract, and writes a new catalog without overwriting the current one. Point the node configuration at that catalog, supply the matching source binding and synthetic canaries, then sign a new node configuration through the same custodian signer. Installing content is not G3 admission.
 5. `GET .../publication` shows the immutable manifest/digest, approval revision, publication time and separate admission state. Failed canary information must remain content-free.
 
-The server locks and compares draft, settings, regime, vocabulary and approval revisions before committing. PHONE offerings recheck signed delivery evidence while the registered binding and receipt rows are protected against rotation. Expired evidence cannot inherit an older successful assessment. A concurrent duplicate publication is idempotent; a different publisher or different content under the same global offering ID is refused. Changes require a new ID until supplies versioned change notices. Publication and its content-free audit event commit together.
+Before upload, check that the approved revision, policy and delivery evidence are still current. Repeating the same upload is safe. Changing the signed content requires a new offering ID and the appropriate replacement workflow. [Offering operations](OFFERING_OPERATIONS.md)
 
 ## Exact output contract
 

@@ -24,4 +24,4 @@ The organisation-root cache defaults to one hour and can be shortened to between
 
 The Consent Service uses the same domain trust when resolving signed offerings and publisher delivery registrations. Its notice display name comes from the operator-configured publisher identity. Deployed catalog resolution uses currently admitted signed offerings; static operator-lab offerings cannot silently substitute for publication.
 
-Development-only network settings include an explicit DNS resolver, allowed private domain suffixes and an HTTPS fixture port. A nonstandard HTTPS port or private-domain exception requires development=true. These are fixture controls, not runtime URLs supplied by callers.
+For an isolated sandbox domain, obtain the supported DNS zone, HTTPS port and CA from the installation operator before publishing the JWK set. For a public production domain, serve the file over trusted HTTPS at the registered domain and publish its matching DNS TXT record. [Organisation-key setup](PUBLISHER_ADMIN_GUIDE.md#3-connect-the-organisation-key-and-publisher-node)
