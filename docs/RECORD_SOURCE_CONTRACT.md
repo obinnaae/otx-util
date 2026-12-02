@@ -1,5 +1,7 @@
 # oc-rsc/v1 record source
 
+For a first installation, [set up the OpenCheque CLI on Linux](LINUX_INSTALL.md). Check the [tools and inputs for your role](ONBOARDING_TOOLS.md) before running the commands below.
+
 The [OpenAPI contract](../connect-kit/oc-rsc-v1.openapi.json) is generated from the same finite claim/column catalogue as Publisher mappings. Every route requires HTTPS and a projected bearer credential. Only GET is supported. The service belongs inside the publisher's custody/network boundary; it is not a beneficiary-facing application.
 
 GET /oc-rsc/v1/health returns status=ok and contract=oc-rsc/v1.

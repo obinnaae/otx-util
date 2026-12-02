@@ -2,17 +2,11 @@
 
 Use a separate workspace, signing identity and private working directory for each organisation and environment. The publisher evaluates its records and signs an offering. The consumer opens a case and verifies the resulting receipt. The beneficiary reviews the request and decides whether to approve it.
 
-## Install the customer kit
+## Start with the Linux tools
 
-Run this on a Linux machine you administer. You can choose any checkout directory. Keep keys, credentials, case files and exported receipts outside Git.
+Follow [Install OpenCheque on Linux](LINUX_INSTALL.md) on each signing or receipt-verification machine. The instructions start at an empty terminal, install the system packages, clone the public kit, verify the release and run the first OpenCheque CLI command. They also show how to reopen a terminal with the correct settings. For a browser-only task, ask the operator for the Console URL and use the account instructions in your role guide.
 
-~~~bash
-git clone --depth 1 https://github.com/obinnaae/otx-util.git "$HOME/otx-util"
-export CUSTOMER_KIT="$(git -C "$HOME/otx-util" rev-parse --show-toplevel)"
-umask 077
-~~~
-
-The guides use `$CUSTOMER_KIT` for this directory. A path like `/run/tls` in Helm values belongs **inside your workload container**. The host path or secret store that supplies it is your choice. Install the verified Linux amd64 CLI on any machine that signs offerings or verifies receipts. [Runtime installation and release trust](RELEASE_AND_NODE_INSTALLATION.md)
+`CUSTOMER_KIT` is the absolute directory holding your checkout. A path like `/run/tls` in a Helm values file belongs **inside your workload container**. Ask the workload administrator where the corresponding files are mounted before entering a path. Keep keys, credentials, case files and exported receipts outside Git. [Tools by role and provider](ONBOARDING_TOOLS.md)
 
 ## Collect the handoff for your installation
 

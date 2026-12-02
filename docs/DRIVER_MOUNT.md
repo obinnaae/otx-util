@@ -1,5 +1,7 @@
 # Publisher-owned ODBC driver mount
 
+For a first installation, [set up the OpenCheque CLI on Linux](LINUX_INSTALL.md). Check the [tools and inputs for your role](ONBOARDING_TOOLS.md) before running the commands below.
+
 Use `oc connect driver add` to inventory an already installed, licensed Linux 64-bit vendor driver. It does not download, execute or redistribute the driver and does not establish vendor licensing rights. Preserve the vendor licence and install instructions with your bundle.
 
 Start in a private working directory on the machine where the licensed driver is installed. Set `DRIVER_VENDOR` to `oracle` or `mssql`, `DRIVER_VERSION` to the installed version, and `DRIVER_DIRECTORY` to the directory containing the vendor bundle. Set `DRIVER_LIBRARY` to the driver library’s path relative to that directory.

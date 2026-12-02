@@ -2,15 +2,17 @@
 
 Use this guide to take a Publisher workspace from first sign-in to a signed answer that an eligible Consumer can actually buy. The worked example is an occupancy check. The publisher keeps the contact index and usage records, evaluates a rule locally, and returns a bounded answer such as `ACTIVE_RESIDENTIAL` with `HIGH` confidence.
 
-Start in **sandbox**. Ask the installation operator for the Console URL, environment, country, release verification key and approved release package, service origins and trusted CA. Use your own enrolled work identity. Set `CUSTOMER_KIT` to the directory where you cloned the customer kit.
+## Start here on Linux
 
-Use the [onboarding handoff](BEFORE_YOU_BEGIN.md) to collect your installation-specific inputs and set `CUSTOMER_KIT`. Keep an organisation’s private files in its own environment.
+1. On the Linux account you will use for signing, [install and verify the OpenCheque CLI](LINUX_INSTALL.md). The instructions include Git, Python, Cosign, jq and the shared libraries. Check that `oc claim templates` lists templates, then install the publisher's Z3 analyzer and DNS utilities in step 4 of that guide.
+2. Start in the sandbox. Ask the installation operator for the Console URL, pilot country, service origins and trusted certificate authority (CA). Use your own work identity. Before creating any key, choose your [signer and deployment tools](ONBOARDING_TOOLS.md) with the key custodian. The [onboarding handoff](BEFORE_YOU_BEGIN.md#collect-the-handoff-for-your-installation) names who supplies each input.
+3. For a rehearsal before sign-in, follow [test and sign a sample offering](../examples/publisher/occupancy/README.md). For your organisation's onboarding, continue below.
 
 ## 1. Establish your workspace and designate owners
 
 1. Open the Console, register or sign in with your work email, finish email verification and enrol MFA. If invited, open the current invitation and accept with the exact invited address. A founder registers one organisation. In **Settings → Organisation accounts**, activate or select **Publisher** for that organisation. A consumer counterparty should use its own organisation.
 2. Record the environment, country, organisation ID and registered domain in your deployment record. The signed registrations, node configuration and Studio offering must use that same publisher ID. Use **Settings → Users** to invite the platform engineer for the node and DNS, data engineer for source mapping, product owner for price and terms, DPO for notices, and finance owner for payout. Invites use the exact registered email domain. A signed-in administrator can review each person's effective roles there.
-3. Open **Settings → Onboarding → Verify your domain**. Request the challenge and copy the displayed record **name, type, value and expiry** into your authoritative DNS zone. If your DNS editor appends the zone, enter only the relative name. Check the published TXT with `dig +short TXT "$CHALLENGE_FQDN"`, then use the Console verification action. Proceed when the domain shows verified. Reloading the page retains a valid challenge. Request a replacement if it expires.
+3. Open **Settings → Onboarding → Verify your domain**. Request the challenge and copy the displayed record **name, type, value and expiry** into your authoritative DNS zone. If your DNS editor appends the zone, enter only the relative name. After [installing dig](LINUX_INSTALL.md#4-install-what-your-role-uses), run `read -r -p "Full DNS record name displayed by the Console: " CHALLENGE_FQDN` in Bash. Check the published TXT value with `dig +short TXT "$CHALLENGE_FQDN"`, then use the Console verification action. Proceed when the domain shows verified. Reloading the page retains a valid challenge. Request a replacement if it expires.
 
 ## 2. Verify the business, agreements and payout destination
 
@@ -32,6 +34,14 @@ The [signer JSON example](../deploy/signer.example.json) shows the provider comm
 
 ~~~bash
 umask 077
+SIGN_WORK=$(mktemp -d "$HOME/opencheque-signing-XXXXXXXX")
+cd "$SIGN_WORK"
+read -r -p 'Verified workspace domain, without https://: ' ORG_DOMAIN
+read -r -p 'OpenBao HTTPS URL: ' BAO_ADDRESS
+read -r -p 'Absolute path to the trusted OpenBao CA file: ' BAO_CA_FILE
+read -r -p 'OpenBao Kubernetes auth role: ' BAO_ROLE
+read -r -p 'Absolute path to the mounted workload JWT file: ' WORKLOAD_JWT_FILE
+read -r -p 'Dedicated Transit key name assigned by your custodian: ' ORG_TRANSIT_KEY
 jq -n --arg url "$BAO_ADDRESS" --arg ca "$BAO_CA_FILE" --arg role "$BAO_ROLE" \
   --arg jwt "$WORKLOAD_JWT_FILE" --arg key "$ORG_TRANSIT_KEY" \
   '{url:$url,ca_file:$ca,role:$role,jwt_file:$jwt,key:$key}' > bao-org.json
@@ -60,6 +70,13 @@ jq -r '.dns.value' org-public/publication.json
 2. Under **Connections → Plan your connection**, choose your contact system, the system that holds your claim data, and where you will host the node. Save the plan to see the recommended connector for each system. When you configure a standard consent-based offering, the beneficiary confirms their contact and your node looks for one active holder. Your contact view may return null for historical dates. PostgreSQL has a bundled ODBC driver. Oracle and SQL Server use publisher-supplied vendor drivers. Db2, MySQL/MariaDB, Snowflake and other ODBC systems use HTTPS today while native driver and privilege validation is outstanding. SQLite is for local lab data. [Driver and readiness matrix](DATABASE_CONNECTIONS.md)
 3. For the **mapped HTTPS example**, set `MAPPING_CANARIES` to your private mapping fixture JSON file. Scaffold the files below. Edit the generated binding for your own TLS origin, mounted trust and authentication files, contact lookup and claim lookup. Map the holder role, verification dates, stable local record ID and integer claim columns. Create a private synthetic dataset and matching canaries, including unknown, ambiguous, unverified and recent contacts. Run the tests from the node's network and runtime. For **native ODBC**, use the alternative scaffold shown below, have the DBA implement the generated views over local data and provision a dedicated SELECT-only principal. Run the privilege test before the mapping canaries. [HTTPS mappings](HTTP_RECORD_SOURCE.md) · [Private fixture formats](CANARY_REPORTS.md) · [ODBC installation and grants](DATABASE_CONNECTIONS.md)
 
+For the shipped occupancy snapshot you can use the [worked mapping checks](../examples/publisher/occupancy/mapping-canaries.json). For your own source, have the data owner supply the matching file. Define that path in the shell before choosing either source route:
+
+~~~bash
+read -r -p 'Absolute path to your synthetic mapping-checks JSON file: ' MAPPING_CANARIES
+test -r "$MAPPING_CANARIES"
+~~~
+
 ~~~bash
 oc connect init --http --claims UtilityOccupancyV1 --out ./http-source
 # After editing the binding and preparing synthetic records in the test source:
@@ -81,6 +98,10 @@ oc connect test --canaries ./pg-source/SourceBinding.json "$MAPPING_CANARIES"
 For a first node, create a publisher catalogue on the custodian host. Set the four variables below from the workspace and operator installation record. Use the stable node ID assigned to this publisher by its custodian. The example is a non-telco publisher in the Nigeria sandbox (use `COUNTRY=NG`). Set the node configuration's `catalog` path to this file. No consumer records or dummy offering are needed.
 
 ~~~bash
+read -r -p 'Publisher organisation ID from the Console: ' PUBLISHER_ID
+read -r -p 'Publisher display name: ' PUBLISHER_NAME
+read -r -p 'Node ID assigned by the custodian: ' NODE_ID
+read -r -p 'Two-letter country code from the installation record: ' COUNTRY
 jq -n --arg org "$PUBLISHER_ID" --arg name "$PUBLISHER_NAME" --arg node "$NODE_ID" --arg country "$COUNTRY" \
   '{version:1,environment:"sandbox",country:$country,region:null,consumers:[],
     publishers:[{id:$org,name:$name,node_id:$node,telco:false}],offerings:[]}' > initial-catalog.json
@@ -88,7 +109,13 @@ jq -n --arg org "$PUBLISHER_ID" --arg name "$PUBLISHER_NAME" --arg node "$NODE_I
 
 5. Use `NODE_CONFIG` for the path to the publisher ServiceConfig JSON. Use `DELIVERY_BINDING` for the provider binding JSON, `DELIVERY_KEY_FILE` for its mounted signing key and `CONSENT_ORIGIN` for the trusted HTTPS Consent Service origin. Configure the publisher-owned SMS HTTP or SMPP route, sender, test destination, cap, provider credentials and separate delivery key. Generate its public binding. Sign the initial node configuration on the custodian host. Put the compact JWS in the node's `registration` field. Request a fresh one-time token in **Settings → Onboarding → Enrol a publisher node**, project it at `enrolment_token_file` and deploy the configured release. The enrolling client's certificate DNS names must belong to the verified publisher domain. Keep the node's service TLS name and the platform's trusted route consistent. Look for a fresh healthy node heartbeat. Run code-back with a synthetic test phone controlled by your team, enter the received code in the CLI and check the receipt. Preserve the node state volume on restart. A changed signed registration requires a fresh enrolment token. Refresh the signed registration before expiry. [Route fields, bind and status](PUBLISHER_DELIVERY.md)
 
+Run on the signing workload where the custodian has mounted those files. Enter paths to the files when prompted. The protected ServiceConfig comes from service enrolment and your own workload configuration. See [required Node files](RELEASE_AND_NODE_INSTALLATION.md#configure-the-files-each-role-reads) and the [example delivery bindings](../deploy/examples/delivery).
+
 ~~~bash
+read -r -p 'Absolute path to the Publisher Node ServiceConfig: ' NODE_CONFIG
+read -r -p 'Absolute path to the delivery provider binding JSON: ' DELIVERY_BINDING
+read -r -p 'Absolute path to its mounted delivery signing key: ' DELIVERY_KEY_FILE
+read -r -p 'Consent Service HTTPS origin from the operator: ' CONSENT_ORIGIN
 oc connect delivery bind --http "$DELIVERY_BINDING" "$DELIVERY_KEY_FILE" ./delivery-public.json
 oc admin node-config "$ORG_SIGNER" "$NODE_CONFIG" ./initial-registration.jws
 # After enrolment and node startup:
@@ -97,7 +124,12 @@ oc connect delivery test "$NODE_CONFIG" "$CONSENT_ORIGIN" ./sandbox-delivery.jws
 
 For Kubernetes, the operator supplies the approved context and a dedicated namespace with a working ESO SecretStore. Prepare a protected values file from the publisher example. Populate the provider references, signed configuration and digests before requesting the token. After projecting the token and registration, use these commands for the deployment part of step 5. Update the values and configuration revision when installing the first offering. Run the delivery test above once the node is ready.
 
+Use the [cluster tool installation and chart preview](ONBOARDING_TOOLS.md#deploy-a-publisher-node-or-subscriber-gateway) to prepare the reviewed values file and identify the correct cluster context.
+
 ~~~bash
+read -r -p 'Approved Kubernetes context: ' KUBE_CONTEXT
+read -r -p 'Assigned publisher namespace: ' PUBLISHER_NAMESPACE
+read -r -p 'Reviewed Publisher Node values file (absolute path): ' PUBLISHER_VALUES
 helm --kube-context "$KUBE_CONTEXT" template publisher-node "$CUSTOMER_KIT/charts/opencheque" \
   --namespace "$PUBLISHER_NAMESPACE" -f "$PUBLISHER_VALUES" > /dev/null
 helm --kube-context "$KUBE_CONTEXT" upgrade --install publisher-node "$CUSTOMER_KIT/charts/opencheque" \
@@ -122,6 +154,8 @@ oc admin node-config "$ORG_SIGNER" "$NODE_CONFIG" ./offering-registration.jws
 
 ## 5. Repeat in production
 
+Install the independently verified production executable on the authorised machine using the [production release commands](RELEASE_AND_NODE_INSTALLATION.md#production-and-upgrades). Run `command -v oc` there before signing.
+
 1. Export the Publisher setup file under sandbox **Settings → Onboarding**. In the separate production installation, register or select the matching country, domain and Publisher account. Import the file, preview and confirm. It can fill untouched business and connection fields. Recheck verified-date availability against the live source. Use the production IdP, KMS, ESO references, service origins, approved image and independent trust roots. Record the production organisation ID, node ID and configured region. When repeating the empty-catalogue step, set `environment` to `production`, use the production identities and set `region` to the target installation’s configured value. Apply the same environment and identity to the ServiceConfig, source and delivery bindings before signing.
 2. Repeat domain and organisation-key proof, genuine KYB/document scans, current agreements and payout verification with the authorised parties. The operator must have activated the country with current trusted provider evidence. Use a read-only production source account and approved synthetic canary rows. Complete production enrolment, route code-back and notice approvals for every required locale. Confirm the actual sender domain and required delivery authentication policy with the operator.
 3. Publish the production offering and inspect each G4 check: production environment, verified domain, approved non-synthetic KYB, current agreements, DPO approval by locale, active country, current G1–G3, tested production route and current policy. Wait for **ACTIVE**. On failure, address the named check and refresh. A changed digest, expired registration or withdrawn approval can remove eligibility. [Production gates](GO_LIVE_AND_RECEIPTS.md)
@@ -141,7 +175,7 @@ For production, the publisher's security owner must decide whether this meets it
 
 ### 1. Create the token and key once
 
-Install SoftHSM2 with Ed25519 support, OpenSC, OpenSSL, jq, curl, dig and CPython 3.11+ with venv. On Debian or Ubuntu the relevant packages include `softhsm2 opensc openssl jq curl dnsutils python3-venv`. Install the **OpenCheque** `oc` on the signing account's PATH from your [verified release](RELEASE_AND_NODE_INSTALLATION.md) and use a reviewed checkout containing `tools/pkcs11-signer.py` and its dependency lock. Run the following in **one new Bash shell** as the dedicated signing account. The shell exits on an error. A pre-existing signer directory also stops first-time setup. Use the reopening instructions in step 4 for an existing key.
+Use the [Linux package commands](LINUX_INSTALL.md#4-install-what-your-role-uses) for SoftHSM2, OpenSC, OpenSSL and DNS utilities. The base installation includes jq, curl and Python with venv. On Debian or Ubuntu the relevant packages include `softhsm2 opensc openssl jq curl dnsutils python3-venv`. Install the **OpenCheque** `oc` on the signing account's PATH from your [verified release](RELEASE_AND_NODE_INSTALLATION.md) and use a reviewed checkout containing `tools/pkcs11-signer.py` and its dependency lock. Run the following in **one new Bash shell** as the dedicated signing account. The shell exits on an error. A pre-existing signer directory also stops first-time setup. Use the reopening instructions in step 4 for an existing key.
 
 ~~~bash
 set -euo pipefail
@@ -149,6 +183,12 @@ umask 077
 read -r -p 'Verified workspace domain: ' ORG_DOMAIN
 read -r -p 'Workspace environment (sandbox or production): ' OC_ENVIRONMENT
 read -r -p 'Directory containing your copy of otx-util: ' CUSTOMER_KIT
+# A custodian can supply the directory. For a local sandbox, create one under
+# the login account's private runtime directory if available.
+if [[ -n "${XDG_RUNTIME_DIR:-}" && -d "$XDG_RUNTIME_DIR" && -O "$XDG_RUNTIME_DIR" ]]; then
+  install -d -m 700 "$XDG_RUNTIME_DIR/opencheque-pins"
+  printf 'Available private PIN directory: %s/opencheque-pins\n' "$XDG_RUNTIME_DIR"
+fi
 read -r -p 'Absolute private directory for the operational PIN, outside the token backup: ' PIN_BASE
 [[ "$ORG_DOMAIN" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]]
 [[ "$OC_ENVIRONMENT" == sandbox || "$OC_ENVIRONMENT" == production ]]

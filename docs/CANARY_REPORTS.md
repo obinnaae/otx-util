@@ -1,5 +1,7 @@
 # Signed source and claim canary reports
 
+For a first installation, [set up the OpenCheque CLI on Linux](LINUX_INSTALL.md). Check the [tools and inputs for your role](ONBOARDING_TOOLS.md) before running the commands below.
+
 `oc connect report <node-config.json> <private-synthetic-cases.json> <new-report.json>` exercises the publisher's real admitted source binding. It verifies the organisation-signed node registration and offering manifest, checks the dedicated read-only database role and mapping canaries, then evaluates contact eligibility, secondary matching and the claim using the live node's shared host procedure. The command writes a new private file and never overwrites an existing report.
 
 The report is signed by the registered node key and binds the publisher, node, environment, exact registration, source binding, offering, private mapping and claim fixture digests, nonce and time window. It contains only fixed scenario identifiers, parameter-set names, sample counts, response timing and fixed failure codes. Contacts, secondary inputs, record identifiers and actual/expected answer values stay inside the publisher environment. The JSON summary is for operator display; verifiers authenticate the signed `report` field.

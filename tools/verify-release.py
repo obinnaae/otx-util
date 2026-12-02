@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify a customer release and optionally install its authenticated Linux oc binary."""
+"""Verify a customer release and optionally install its Linux CLI or bundled Z3 analyzer."""
 import argparse
 import hashlib
 import json
@@ -16,7 +16,7 @@ ROLES = {"oc", "publisher-node", "subscriber-gateway"}
 def sha(stream):
     return hashlib.file_digest(stream, "sha256").hexdigest()
 
-def verify(directory, key, channel, output):
+def verify(directory, key, channel, output, *, analyzer=False):
     def file(name):
         path = directory / name
         if path.is_symlink() or not path.is_file():
@@ -68,31 +68,36 @@ def verify(directory, key, channel, output):
             raise ValueError("image identity differs from signed manifest")
         found = {}
         # Defer installation until every layer and every customer binary has been checked.
-        with tempfile.TemporaryFile() as cli:
+        target = "usr/local/libexec/opencheque/z3" if analyzer else "usr/local/bin/oc"
+        captured = False
+        with tempfile.TemporaryFile() as executable:
             for layer in image["layers"]:
                 with tarfile.open(fileobj=blob(layer), mode="r|*") as files:
                     for entry in files:
                         path = entry.name.removeprefix("./").rstrip("/")
-                        if not path.startswith("usr/local/bin/"):
-                            continue
-                        name = path[len("usr/local/bin/"):]
-                        if name not in ROLES or name in found or not entry.isfile():
+                        role = path.removeprefix("usr/local/bin/") if path.startswith("usr/local/bin/") else None
+                        if role is not None and (role not in ROLES or role in found or not entry.isfile()):
                             raise ValueError("unexpected runtime executable")
-                        data = files.extractfile(entry)
-                        if name == "oc":
-                            shutil.copyfileobj(data, cli)
-                            cli.seek(0)
-                            found[name] = sha(cli)
-                        else:
-                            found[name] = sha(data)
+                        if path == target and output is not None:
+                            if captured or not entry.isfile() or not entry.mode & 0o111 or not entry.size:
+                                raise ValueError("ambiguous or invalid install target in image")
+                            shutil.copyfileobj(files.extractfile(entry), executable)
+                            captured = True
+                            if role is not None:
+                                executable.seek(0)
+                                found[role] = sha(executable)
+                        elif role is not None:
+                            found[role] = sha(files.extractfile(entry))
             if found != executables:
                 raise ValueError("customer executable digest mismatch")
             if output is not None:
-                cli.seek(0)
+                if not captured:
+                    raise ValueError(f"verified image is missing {target}")
+                executable.seek(0)
                 with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as temp:
                     name = Path(temp.name)
                     try:
-                        shutil.copyfileobj(cli, temp)
+                        shutil.copyfileobj(executable, temp)
                         temp.flush()
                         os.fsync(temp.fileno())
                         os.fchmod(temp.fileno(), 0o755)
@@ -108,9 +113,11 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path)
     parser.add_argument("--key", required=True, type=Path, help="independently trusted release verification key")
     parser.add_argument("--channel", required=True, choices=("sandbox", "production"))
-    parser.add_argument("--install-oc", type=Path, help="new destination for the verified CLI")
+    install = parser.add_mutually_exclusive_group()
+    install.add_argument("--install-z3", type=Path, help="new destination for the Z3 executable from the signed image")
+    install.add_argument("--install-oc", type=Path, help="new destination for the verified CLI")
     args = parser.parse_args()
     try:
-        verify(args.directory, args.key, args.channel, args.install_oc)
+        verify(args.directory, args.key, args.channel, args.install_z3 or args.install_oc, analyzer=args.install_z3 is not None)
     except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Release verification failed: {error}\n")

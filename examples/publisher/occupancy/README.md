@@ -1,5 +1,7 @@
 # Test an occupancy offering on your own Linux machine
 
+First [install the OpenCheque CLI on Linux](../../../docs/LINUX_INSTALL.md). Complete step 4 for your role before starting this exercise.
+
 Use these synthetic files to check the Publisher Node’s claim rules and your signing setup before connecting a workspace. The example returns an affirmative answer when an active account has at least 60 days of occupancy in the observation period. A missing record or insufficient activity returns the ordinary negative answer.
 
 ## Validate the draft

@@ -1,5 +1,7 @@
 # Mapped HTTPS record source
 
+For a first installation, [set up the OpenCheque CLI on Linux](LINUX_INSTALL.md). Check the [tools and inputs for your role](ONBOARDING_TOOLS.md) before running the commands below.
+
 Connect your Publisher Node to your existing HTTPS API with a signed
 SourceBinding. The same RecordSource, eligibility rules, claim evaluation,
 consent checks, mapping canaries and signed G3 gate apply to HTTP and ODBC.

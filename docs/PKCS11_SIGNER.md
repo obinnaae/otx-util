@@ -1,5 +1,7 @@
 # Use a publisher-owned PKCS#11 HSM
 
+For a first installation, [set up the OpenCheque CLI on Linux](LINUX_INSTALL.md). Check the [tools and inputs for your role](ONBOARDING_TOOLS.md) before running the commands below.
+
 A publisher can use its existing HSM to sign the organisation key proof, offering manifests and node registrations. OpenCheque calls a local adapter that opens a read-only user session with the vendor's PKCS#11 module. The HSM performs pure Ed25519 signing with `CKM_EDDSA`. The adapter returns the public key and signatures to the CLI. The node's answer-signing, HPKE and TLS keys have separate roles.
 
 ## 1. Identify the signing workload and token

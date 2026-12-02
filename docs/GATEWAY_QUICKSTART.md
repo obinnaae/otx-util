@@ -1,5 +1,7 @@
 # Gateway quickstart
 
+For a first installation, [set up the OpenCheque CLI on Linux](LINUX_INSTALL.md). Check the [tools and inputs for your role](ONBOARDING_TOOLS.md) before running the commands below.
+
 Use the verified customer runtime and SDK to complete one consented answer through your own Gateway.
 
 ## Prerequisites
@@ -12,16 +14,7 @@ Keep the application-to-Gateway credential on your backend. The Gateway uses a s
 
 From the customer kit directory on your application development machine, install the SDK you plan to use.
 
-    python3 -m venv "$HOME/oc-gateway-venv"
-    "$HOME/oc-gateway-venv/bin/python" -m pip install ./sdk/python
-
-Or build and install the TypeScript package:
-
-    npm --prefix sdk/typescript ci
-    (cd sdk/typescript && npm pack)
-    npm install ./sdk/typescript/opencheque-gateway-0.1.0.tgz
-
-These commands install local artifacts; the packages are not published to public registries. Package consumers should use their internal artifact registry and lock dependencies. Use Node.js 22 or newer and Python 3.11 or newer.
+Follow the [Python installation and first-answer help check](LINUX_INSTALL.md#4-install-what-your-role-uses) or the [TypeScript build, install and import commands](SDK_BUILD.md#typescript). Both SDKs come from the public checkout. The application engineer can also package these artifacts for the organisation's internal registry.
 
 Set `OC_GATEWAY_URL` to your Gateway HTTPS origin, `OC_GATEWAY_TOKEN_FILE` to your protected app-token file and `OC_GATEWAY_CA` to the CA bundle trusted for that origin. For Node.js with a private CA, set `NODE_EXTRA_CA_CERTS="$OC_GATEWAY_CA"` before launching the process.
 

@@ -1,5 +1,7 @@
 # Choose a publisher source connection
 
+Start with the [Linux CLI installation](LINUX_INSTALL.md). For native driver routes, your database administrator supplies a read-only account and approves the driver version for the target host. [Oracle Instant Client for Linux x86-64](https://www.oracle.com/database/technologies/instant-client/linux-x86-64-downloads.html) · [Microsoft ODBC Driver for Linux](https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server) · [PostgreSQL ODBC](https://odbc.postgresql.org/)
+
 Select the contact source and fact source independently in **Connections → Plan your connection**. Use the recommendation for your actual database and installed driver.
 
 | Source | Connection available today |

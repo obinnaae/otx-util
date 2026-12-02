@@ -4,50 +4,26 @@ The Linux amd64 OCI archive contains the Publisher Node, Subscriber Gateway and 
 
 ## Verify a release
 
-The directory `releases/sandbox-linux-amd64` is a signed sandbox distribution. Obtain the authorised SHA-256 fingerprint of the sandbox release public key from your installation operator over an independent channel. Compare it to `sha256sum trust/sandbox-release.pub` before using this copy. The release key is distinct from your organisation key and service TLS keys.
+For a first installation, follow the [complete Linux commands](LINUX_INSTALL.md). They install the operating-system dependencies and Cosign, obtain the trusted key fingerprint, check it, and use the kit's verifier to install and test `oc`. Publisher rule authors can also install the authenticated Z3 executable through the same verifier. Use this procedure on each machine that runs the CLI.
 
-With Python 3.11+ and Cosign 3 on PATH, run from the checkout:
-
-~~~bash
-install -d "$HOME/.local/bin"
-python3 tools/verify-release.py releases/sandbox-linux-amd64 \
-  --channel sandbox --key trust/sandbox-release.pub --install-oc "$HOME/.local/bin/oc"
-export PATH="$HOME/.local/bin:$PATH"
-oc claim templates
-~~~
-
-The verifier checks the release, image and SPDX signatures, signed artifact hashes, OCI layer content addresses, platform and executable hashes before installing the CLI. The output path must be new. Sandbox verification uses the independently pinned signing key in offline mode. Use the printed **release manifest digest** for publisher registration and offline evidence policy. Use the **image manifest digest** for Kubernetes workload images. Your installation must admit this release before it serves traffic.
-
-The native CLI needs a compatible Linux amd64 userspace and unixODBC. Studio analysis uses Z3. The included image supplies the matching libraries and executable. On a different host architecture, obtain a supported release from the installation operator.
+The verifier checks the release, image and SPDX signatures, signed artifact hashes, OCI layer content addresses, platform and executable hashes before installing. Record the **release manifest digest** for publisher registration and offline evidence policy. Record the **image manifest digest** for Kubernetes workload images. Your installation must admit the release before it can serve traffic.
 
 ## Run a container or mirror the image
 
-After verification, the following runs a local CLI check with the packaged runtime. Podman and a container registry are optional for a client that uses only the Gateway SDK.
+Install the tools for your chosen route using the [official downloads and installation commands](ONBOARDING_TOOLS.md#deploy-a-publisher-node-or-subscriber-gateway). After verification, the following runs a local CLI check with the packaged runtime. Podman and a container registry are optional for a client that uses only the Gateway SDK.
 
 ~~~bash
-RELEASE=releases/sandbox-linux-amd64
+RELEASE="${CUSTOMER_KIT:?set the checkout path}/releases/sandbox-linux-amd64"
 podman load -i "$RELEASE/image.oci.tar"
 IMAGE_ID=$(jq -r .image_config_digest "$RELEASE/release.json")
 podman run --rm --network none --entrypoint /usr/local/bin/oc "$IMAGE_ID" claim templates
 ~~~
 
-For native CLI operations that perform local SMT analysis, use the Z3 executable from the same verified image. From the shell above, copy it into a new private directory and set the analyzer path before running the native CLI. The container already has this path configured internally.
-
-~~~bash
-(
-  set -eu
-  cid=$(podman create --network none "$IMAGE_ID")
-  trap 'podman rm "$cid" >/dev/null' EXIT
-  install -d -m 0700 "$HOME/.local/lib/opencheque"
-  test ! -e "$HOME/.local/lib/opencheque/z3"
-  podman cp "$cid:/usr/local/libexec/opencheque/z3" "$HOME/.local/lib/opencheque/z3"
-) && export OPENCHEQUE_ANALYZER="$HOME/.local/lib/opencheque/z3"
-"$OPENCHEQUE_ANALYZER" --version
-~~~
-
 For Kubernetes, copy the verified image into the organisation's registry with digest preservation. Set `DESTINATION` to a registry repository and tag you own. Check the destination before installing.
 
 ~~~bash
+RELEASE="${CUSTOMER_KIT:?set the checkout path}/releases/sandbox-linux-amd64"
+read -r -p 'Destination registry/repository:tag approved by your cluster administrator: ' DESTINATION
 skopeo copy --preserve-digests "oci-archive:$RELEASE/image.oci.tar" "docker://${DESTINATION:?}"
 expected=$(jq -r .image_manifest_digest "$RELEASE/release.json")
 actual="sha256:$(skopeo inspect --raw "docker://$DESTINATION" | sha256sum | cut -d' ' -f1)"
@@ -74,4 +50,28 @@ The customer archive has its own release-manifest digest. Ask your installation 
 
 ## Production and upgrades
 
-Obtain the installation's approved production package, independent production trust key, attestation/transparency policy and enrolled identities. The sandbox key and archive establish sandbox provenance only. For production packages matching this customer format, use `--channel production`; Cosign's transparency verification is enabled. For other release formats use the verification instructions issued with the production package. Record both digests and the previous release. Roll out one node at a time, retaining its persistent state. Re-sign its registration with the approved release digest, refresh its enrolment token where required, and confirm heartbeat, delivery and canary admission before routing traffic. A release change can require updated consumer receipt allowlists.
+Ask the production installation operator for the authorised customer-format package directory, its public-key file, its independently authenticated SHA-256 fingerprint and the transparency-verification policy. Obtain the production service origins and enrolled identities separately. If the operator distributes another format, use that format's signed installation instructions.
+
+For a production package in this kit's format, install Git, Python, unixODBC and Cosign from [Linux setup](LINUX_INSTALL.md#1-prepare-the-machine). Keep the production executable in its own directory. Run in Bash as the production deployment account:
+
+~~~bash
+(
+  set -eu
+  umask 077
+  read -r -p 'Absolute path of the approved production package directory: ' release
+  read -r -p 'Absolute path of its production public key file: ' key
+  read -r -p 'Independently supplied production key SHA-256: ' fingerprint
+  [[ "$fingerprint" =~ ^[0-9A-Fa-f]{64}$ ]] || { echo 'Expected 64 hexadecimal characters.' >&2; exit 1; }
+  bin="$HOME/.local/share/opencheque/production/bin"
+  install -d -m 700 "$bin"
+  tmp=$(mktemp -d)
+  trap 'rm -f "$tmp/release.pub"; rmdir "$tmp"' EXIT
+  install -m 0600 "$key" "$tmp/release.pub"
+  printf '%s  %s\n' "${fingerprint,,}" "$tmp/release.pub" | sha256sum --check -
+  python3 "${CUSTOMER_KIT:?set the checkout path}/tools/verify-release.py" "$release" \
+    --key "$tmp/release.pub" --channel production --install-oc "$bin/oc"
+  "$bin/oc" help
+)
+~~~
+
+After successful verification, use `export PATH="$HOME/.local/share/opencheque/production/bin:$PATH"` in the production shell and check `command -v oc`. Record both digests and the previous release. Roll out one node at a time, retaining its persistent state. Re-sign its registration with the approved release digest, refresh its enrolment token where required, and confirm heartbeat, delivery and canary admission before routing traffic. A release change can require updated consumer receipt allowlists.

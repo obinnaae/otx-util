@@ -1,5 +1,7 @@
 # Verify a sample receipt offline
 
+First [install the OpenCheque CLI on Linux](../../../docs/LINUX_INSTALL.md). Complete step 4 for your role before starting this exercise.
+
 Use this exercise to check your consumer machine before you enrol a Gateway or open a case. It needs the verified `oc` executable on PATH, the [Python SDK](../../../sdk/python/README.md) installed in your active Python environment, and `jq`. No sign-in, DNS change or funding is required.
 
 The [evidence bundle](evidence.json) contains a signed example answer, publisher-signed Node registration and signed release-log checkpoint. The [expected inputs](expected.json) contain the public test roots, release digest and receipt ID for this example only. The signatures were created with disposable sandbox keys. The example represents a synthetic occupancy answer and records no beneficiary decision or charge.

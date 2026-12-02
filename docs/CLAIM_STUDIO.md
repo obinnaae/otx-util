@@ -1,5 +1,7 @@
 # Claim Studio and the executable claim contract
 
+For a first installation, [set up the OpenCheque CLI on Linux](LINUX_INSTALL.md). Check the [tools and inputs for your role](ONBOARDING_TOOLS.md) before running the commands below.
+
 Studio is available to publisher ADMIN, PRODUCT_OWNER and DATA_ENGINEER members. Open **Claim Studio**, start from a reference template or load a saved draft, edit integer columns, named parameters, enum outputs and ordered CEL rules, then run **Lint**, **Analyze** and **Simulate**. Reference templates deliberately start with the ordinary negative; define positive rules and synthetic cases. Saving is not publication.
 
 A draft contains the `offering` you intend to sign and a `record_schema` that maps each integer input column to `int`. Review the price, permitted purposes and consent policy before signing. A saved draft stays private to your organisation.

@@ -2,7 +2,7 @@
 
 Publishers use OpenCheque to evaluate claims against their own records and return bounded, signed answers. Consumers use a Gateway in their own environment to request those answers with the required authority, verify receipts and reconcile USD charges.
 
-Start with the [onboarding handoff](docs/BEFORE_YOU_BEGIN.md) to identify the identities, addresses, trust roots and files you need from your own organisation. You can [test an offering locally](examples/publisher/occupancy/README.md) before you have a sandbox workspace.
+**First time using OpenCheque?** [Install the OpenCheque CLI on Linux](docs/LINUX_INSTALL.md). Start at a clean terminal, verify the signed release and run your first command. Then use the [onboarding handoff](docs/BEFORE_YOU_BEGIN.md) to find out who supplies your account, addresses, keys and files. The [role-specific tools guide](docs/ONBOARDING_TOOLS.md) covers signing, deployment and SDKs.
 
 | I want to… | Start here |
 | --- | --- |
@@ -15,13 +15,5 @@ Start with the [onboarding handoff](docs/BEFORE_YOU_BEGIN.md) to identify the id
 | Integrate an application, consent UI or agent | [Gateway quickstart](docs/GATEWAY_QUICKSTART.md) · [SDK installation](docs/SDK_BUILD.md) · [Consent component](docs/CONSENT_COMPONENT.md) · [OpenAI, Claude and agent examples](examples/agents/README.md) |
 | Look up an interface or refusal | [REST OpenAPI](api/gateway.openapi.json) · [MCP contract](api/gateway.mcp.json) · [Record-source OpenAPI](connect-kit/oc-rsc-v1.openapi.json) · [Gateway errors](docs/GATEWAY_ERRORS.md) |
 | Operate my workspace | [Offering operations](docs/OFFERING_OPERATIONS.md) · [Wallets and evidence](docs/GO_LIVE_AND_RECEIPTS.md) · [Disputes, payouts and access](docs/CUSTOMER_OPERATIONS.md) · [Webhooks](docs/INTEGRATION_WEBHOOKS.md) |
-
-Clone this repository on your integration or signing host. Set `CUSTOMER_KIT` to its absolute path wherever the guides use that variable.
-
-~~~sh
-git clone --depth 1 https://github.com/obinnaae/otx-util.git
-cd otx-util
-export CUSTOMER_KIT="$PWD"
-~~~
 
 Start with your own sandbox workspace. Obtain the Console origin, trusted CA, approved release fingerprint, assigned IDs and service routes from your installation operator. The operator hosts the Console, Studio, Switchboard and beneficiary consent service. The customer runs its role application with its own signing identity, source or vault, and deployment credentials. Production requires its own approved release, credentials and onboarding gates. The included signed image is scoped to sandbox use.

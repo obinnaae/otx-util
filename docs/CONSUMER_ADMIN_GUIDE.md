@@ -2,9 +2,11 @@
 
 This walkthrough ends with your backend receiving one consented answer, checking its receipt and finding the corresponding USD charge. Use a **Consumer** organisation separate from the counterparty following the [publisher guide](PUBLISHER_ADMIN_GUIDE.md). An administrator owns workspace setup, a developer owns the private Gateway, Finance owns the wallet and the beneficiary decides whether to share an answer.
 
-Use the [onboarding handoff](BEFORE_YOU_BEGIN.md) to collect your installation-specific inputs and set `CUSTOMER_KIT`. Keep an organisation’s private files in its own environment.
+## Start here on Linux
 
-You can [verify a signed sample receipt offline](../examples/consumer/offline-receipt/README.md) before enrolling your Gateway. The exercise checks your SDK and verifier with public test keys.
+1. On the Linux machine that will verify receipts, [install and verify the OpenCheque CLI](LINUX_INSTALL.md). Confirm `oc claim templates` lists templates. In step 4 of that guide, install the bundled Python SDK and run the first-answer example's help. Repeat these steps on the authorised backend if it is a different machine.
+2. [Verify a signed sample receipt offline](../examples/consumer/offline-receipt/README.md). This checks your local installation before you need an account, credentials or funds.
+3. Collect the sandbox Console URL and identities from the [onboarding handoff](BEFORE_YOU_BEGIN.md#collect-the-handoff-for-your-installation). Your infrastructure team can use the [Gateway deployment tools](ONBOARDING_TOOLS.md#deploy-a-publisher-node-or-subscriber-gateway) to prepare the private service.
 
 ## 1. Open and verify the sandbox account
 
@@ -21,9 +23,12 @@ You can [verify a signed sample receipt offline](../examples/consumer/offline-re
 3. Configure the consumer-owned HTTPS vault resolver. It accepts a fixed authenticated lookup with `subject_ref` and `publisher_id` and returns the matching opaque IDs, contact kind/value and the permitted secondary inputs. For sandbox, prepare one synthetic subject with the publisher's positive fixture, one negative and one unknown reference. For the occupancy example both parties use the same synthetic contact and compatible normalized address. Configure the Consent Service sandbox inbox or the controlled synthetic SMS/email route so the **test beneficiary** can receive the invitation and code. Verify the unknown subject returns `SUBJECT_REF_UNKNOWN` before trying the funded case. [Vault request/response example](VAULT_RESOLVER.md) · [Beneficiary sandbox inbox](SANDBOX_INBOX.md)
 4. Open the wallet under **Funds** in the selected Consumer account. Check the USD available balance. Use the sandbox funding action available to Finance, or the operator-assisted test top-up, and verify the **posted** credit. If using hosted card/bank funding, finish the provider flow and wait for a matched settlement. Returning to the Console alone does not credit the wallet. Check client caps and cover the price of all requested answers **plus** any applicable consent-session fee. Use the price shown on your offering and the fee schedule for your account. [Funding and reconciliation](GO_LIVE_AND_RECEIPTS.md#wallets-and-usage)
 
-For Kubernetes, use the operator-reviewed Gateway values for this Consumer and environment. They identify the signed Gateway image, protected service identity and configuration mounts, the app credential, OAuth secret, trust bundle, vault binding and permitted network routes. Once the operator has provisioned ESO and the namespace, the consumer engineer can render the chart, deploy and confirm readiness before handing the HTTPS origin to the application team. Start from the [Gateway Helm values](../deploy/subscriber-gateway.example.yaml).
+For Kubernetes, follow the [deployment tool installation and chart preview](ONBOARDING_TOOLS.md#deploy-a-publisher-node-or-subscriber-gateway) first. For the commands below, enter the context from `kubectl config get-contexts`, the assigned namespace, and the absolute path to your reviewed Gateway values. Use the operator-reviewed Gateway values for this Consumer and environment. They identify the signed Gateway image, protected service identity and configuration mounts, the app credential, OAuth secret, trust bundle, vault binding and permitted network routes. Once the operator has provisioned ESO and the namespace, the consumer engineer can render the chart, deploy and confirm readiness before handing the HTTPS origin to the application team. Start from the [Gateway Helm values](../deploy/subscriber-gateway.example.yaml).
 
 ~~~bash
+read -r -p 'Approved Kubernetes context: ' KUBE_CONTEXT
+read -r -p 'Assigned consumer namespace: ' CONSUMER_NAMESPACE
+read -r -p 'Reviewed Gateway values file (absolute path): ' GATEWAY_VALUES
 helm --kube-context "$KUBE_CONTEXT" template subscriber-gateway "$CUSTOMER_KIT/charts/opencheque" \
   --namespace "$CONSUMER_NAMESPACE" -f "$GATEWAY_VALUES" > /dev/null
 helm --kube-context "$KUBE_CONTEXT" upgrade --install subscriber-gateway "$CUSTOMER_KIT/charts/opencheque" \
@@ -38,10 +43,13 @@ Run these commands on the **authorised consumer backend** using its private moun
 ~~~bash
 set -euo pipefail
 cd "$CUSTOMER_KIT"
-python3 -m venv "$HOME/oc-admin-venv"
-"$HOME/oc-admin-venv/bin/python" -m pip install ./sdk/python
 PY="$HOME/oc-admin-venv/bin/python"
-EXAMPLE=examples/admin/first_answer.py
+EXAMPLE="$CUSTOMER_KIT/examples/admin/first_answer.py"
+read -r -p 'Private Gateway HTTPS address from your consumer engineer: ' CONSUMER_GATEWAY_HTTPS_ORIGIN
+read -r -p 'Absolute path to the mounted application-token file: ' APP_TOKEN_MOUNT
+read -r -p 'Absolute path to the trusted Gateway CA file: ' TRUSTED_CA_FILE
+test -r "$APP_TOKEN_MOUNT"
+test -r "$TRUSTED_CA_FILE"
 export OC_GATEWAY_URL="$CONSUMER_GATEWAY_HTTPS_ORIGIN"
 export OC_GATEWAY_TOKEN_FILE="$APP_TOKEN_MOUNT"
 export OC_GATEWAY_CA="$TRUSTED_CA_FILE"
@@ -56,6 +64,9 @@ jq . "$CASE_DIR/catalogue.json"
 2. Open the case, save the returned ID, and request the hosted invitation once. The request contains the opaque vault reference. Use the same authorised backend when resuming.
 
 ~~~bash
+read -r -p 'Publisher ID from your catalogue: ' PUBLISHER_ID
+read -r -p 'Offering ID from that publisher: ' OFFERING_ID
+read -r -p 'Opaque subject reference from your authorised backend: ' SUBJECT_REF
 "$PY" "$EXAMPLE" open --publisher "$PUBLISHER_ID" --offering "$OFFERING_ID" \
   --subject-ref "$SUBJECT_REF" --purpose KYC_ADDRESS_VERIFICATION > "$CASE_DIR/case-id"
 CASE_ID=$(cat "$CASE_DIR/case-id")
@@ -80,6 +91,9 @@ Place the verified `oc` executable on PATH. Supply the raw Ed25519 public roots 
 
 ~~~bash
 export OC_ENVIRONMENT=sandbox
+read -r -p 'Trusted publisher public root from your installation record: ' PUBLISHER_ROOT
+read -r -p 'Trusted Switchboard log public root: ' SWITCHBOARD_LOG_ROOT
+read -r -p 'Approved release-manifest digest (sha256:...): ' RELEASE_DIGEST
 export PUBLISHER_ROOT SWITCHBOARD_LOG_ROOT RELEASE_DIGEST
 "$PY" "$EXAMPLE" check --bundle "$CASE_DIR/evidence.json" --receipt-id "$RECEIPT_ID" \
   --publisher "$PUBLISHER_ID" --offering "$OFFERING_ID" > "$CASE_DIR/verified-answer.json" &&
@@ -92,11 +106,16 @@ A 402 means the operation lacked funds. Inspect funding and capture before retry
 
 ## 4. Move the Consumer account to production
 
+Install the independently verified production executable on the authorised machine using the [production release commands](RELEASE_AND_NODE_INSTALLATION.md#production-and-upgrades). Run `command -v oc` there before signing.
+
 1. Export the Consumer setup file from sandbox **Settings → Onboarding**. Select the **production** installation, same domain/country and Consumer account, then preview and confirm the import. Recheck declared purposes against the target vocabulary. Verify domain control, real KYB evidence, current agreements and country activation there. The import fills untouched forms. Provision credentials and funds in production and obtain fresh consent and approvals there.
 2. Provision the real vault endpoint, production Gateway signer, app credential, IdP configuration and production service trust. Register the production Gateway key using a fresh challenge. Submit an authorised runner's signed report for all six sandbox scenarios: approval, decline, expiry, exact retry, insufficient funds and receipt verified. Bind it to the target organisation and Gateway public key. The report must be current and verifiable by the platform's configured runner key. Reports from a mocked provider cannot unlock production. [Challenge and scenario proof contract](GO_LIVE_AND_RECEIPTS.md#consumer-go-live)
    In **Consumer go-live**, request the five-minute challenge with the production Gateway public key. Save the returned `claims` object as `gateway-challenge.json`. On the authorised signing workload, run the following with the production Gateway signer and a new output file. Submit the returned signed challenge and this proof for the same organisation, key and admin session. If it expires, start with a fresh challenge.
 
+On that workload, obtain the absolute path to the signer configuration for the enrolled production Gateway key from its custodian. The [signer setup](ONBOARDING_TOOLS.md#publisher-signing) describes the supported adapters. The public key of this signer must match the Gateway key in the challenge.
+
 ~~~bash
+read -r -p 'Production Gateway signer configuration (absolute path): ' GATEWAY_SIGNER
 oc admin sign "$GATEWAY_SIGNER" oc-go-live-gateway+jwt gateway-challenge.json gateway-proof.jws
 ~~~
 
