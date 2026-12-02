@@ -1,0 +1,8 @@
+.oc-consent{box-sizing:border-box;max-width:44rem;padding:1.5rem;border:1px solid #ccd4df;border-radius:.75rem;background:#fff;color:#142440;font:1rem/1.55 system-ui,sans-serif}
+.oc-consent *{box-sizing:border-box}.oc-consent h2{font-size:1.5rem;margin:0 0 .75rem}.oc-consent h3{font-size:1.1rem;margin:1.25rem 0 .5rem}
+.oc-consent p{margin:.75rem 0}.oc-consent form,.oc-consent fieldset{margin:1rem 0}.oc-consent fieldset{border:1px solid #ccd4df;border-radius:.4rem;padding:1rem}.oc-consent legend{font-weight:600}
+.oc-consent label{display:block;margin:.75rem 0}.oc-consent input:not([type=checkbox]),.oc-consent select{display:block;width:100%;margin:.35rem 0;padding:.65rem;border:1px solid #64748b;border-radius:.3rem;font:inherit;color:inherit;background:white}
+.oc-consent input[type=checkbox]{width:1.1rem;height:1.1rem;margin-right:.6rem;vertical-align:middle}.oc-consent button{font:inherit;font-weight:600;border:1px solid #c43808;border-radius:.35rem;background:#c43808;color:white;padding:.65rem 1rem;margin:.35rem .5rem .35rem 0;cursor:pointer}
+.oc-consent button:disabled{opacity:.55;cursor:not-allowed}.oc-consent :focus-visible{outline:3px solid #2455a4;outline-offset:3px}.oc-consent .oc-consent-error{color:#a11224;font-weight:600}.oc-consent .oc-consent-error:empty{display:none}
+.oc-consent .oc-consent-notice{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#e9eefb;border-left:4px solid #c43808;padding:1rem}.oc-consent [hidden]{display:none!important}
+@media(max-width:480px){.oc-consent{padding:1rem;border-radius:0}.oc-consent button{width:100%;margin:.35rem 0}}

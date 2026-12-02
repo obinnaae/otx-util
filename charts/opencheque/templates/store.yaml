@@ -1,0 +1,15 @@
+{{- if .Values.secretStore.create }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: secrets-reader
+automountServiceAccountToken: false
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: {{ .Values.secretStore.name }}
+spec:
+  provider:
+{{ toYaml .Values.secretStore.provider | indent 4 }}
+{{- end }}

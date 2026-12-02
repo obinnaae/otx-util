@@ -1,0 +1,57 @@
+[
+  {
+    "kind": "address_v2",
+    "input": "  12  EXAMPLE\tStreet  ",
+    "expected": "12 example street"
+  },
+  {
+    "kind": "address_v2",
+    "input": "CAFÉ  ROAD",
+    "expected": "café road"
+  },
+  {
+    "kind": "address_v2",
+    "input": "Café ROAD",
+    "expected": "café road"
+  },
+  {
+    "kind": "address_v2",
+    "input": "İSTANBUL 12",
+    "expected": "i̇stanbul 12"
+  },
+  {
+    "kind": "address_v2",
+    "input": "ΟΣ 12",
+    "expected": "ος 12"
+  },
+  {
+    "kind": "address_v2",
+    "input": "東京都　千代田区 1",
+    "expected": "東京都 千代田区 1"
+  },
+  {
+    "kind": "email_v1",
+    "input": "  TEST+Tag@EXAMPLE.INVALID  ",
+    "expected": "test+tag@example.invalid"
+  },
+  {
+    "kind": "email_v1",
+    "input": "CAFÉ@EXAMPLE.INVALID",
+    "expected": "café@example.invalid"
+  },
+  {
+    "kind": "account_ref_v1",
+    "input": " 000A-01 ",
+    "expected": "000A-01"
+  },
+  {
+    "kind": "account_ref_v1",
+    "input": "001/AB.9",
+    "expected": "001/AB.9"
+  },
+  {
+    "kind": "e164_v1",
+    "input": "+442079460018",
+    "expected": "+442079460018"
+  }
+]

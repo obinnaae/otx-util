@@ -1,0 +1,13 @@
+# Operating a publisher or consumer workspace
+
+**Financial reconciliation.** Finance can review wallet activity, statements, captures and settlement references for its organisation. Match a consumer charge to the exchange and receipt, and match publisher remittance to the statement period. Keep evidence in access-controlled storage. Submit a dispute against the affected transaction using the Console. Track the decision and any separate credit posting. Production payout schedules, tax treatment and payment-provider availability depend on the installation and legal entity. [Balances and evidence](GO_LIVE_AND_RECEIPTS.md#wallets-and-usage)
+
+**Offering and service changes.** Track the current published digest, approval revision, canaries, delivery health and node registration expiry. Pause an offering in its own workspace when it must stop receiving new traffic. A change to identity, price, policy or source may require a new signed revision and admission. Check which revision and price apply to existing cases. [Offering operations](OFFERING_OPERATIONS.md) · [Source admission](AUTOMATIC_CANARY_GATE.md)
+
+**Custodian records and audit.** Keep private source records, consent logs and original request evidence inside the custodian boundary. Authorise auditors for the specific role and scope required. To verify inclusion against an independently trusted witness key and checkpoint, use `python3 tools/verify-request-audit.py --help`. Identify the intended publisher and environment before accepting a result.
+
+**Governed purposes.** Use the purpose and consent path approved for the offering. Where the installation explicitly permits a lawful basis, enrol the required designated approvers and observe the signed offering, contact budget, spend cap and jurisdiction limits. An agent’s sponsorship does not replace the designated human decisions. Separate proposal and approval roles for changes to private programs. [Sector programs](SECTOR_PROGRAMS.md) · [Consent policy](CONSENT_POLICY_AUTHORING.md)
+
+## Resolve a policy change
+
+Read the offering’s organisation notification for the affected policy fields and deadline. Published terms are signed and immutable. Create a replacement offering under the current policy, sign and install it, pass its automatic canary gate, then complete the replacement in the Console. Consumers should confirm the replacement ID and its current price, purposes and consent requirements before submitting new requests. An affected offering can be suspended at the deadline. [Offering operations](OFFERING_OPERATIONS.md) · [Locale and input formats](LOCALES_AND_FORMATS.md)

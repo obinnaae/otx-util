@@ -1,0 +1,14 @@
+{
+  "publishers": {
+    "publisher-example": {
+      "domain": "publisher.example.com",
+      "name": "Example Publisher"
+    }
+  },
+  "root_ttl_seconds": 3600,
+  "network": {
+    "development": false,
+    "https_port": 443,
+    "allowed_private_domains": []
+  }
+}

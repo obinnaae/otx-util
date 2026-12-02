@@ -1,0 +1,24 @@
+# Merge with your workload values. Configure the namespace ServiceAccount's IAM
+# role association and provider region using your infrastructure configuration.
+# The same mounted paths and application binary are retained.
+profile: production
+secretStore:
+  create: true
+  name: opencheque
+  provider:
+    aws:
+      service: SecretsManager
+      region: REPLACE_WITH_AWS_REGION
+      auth:
+        jwt:
+          serviceAccountRef:
+            name: secrets-reader
+externalSecrets:
+  publisher-tls:
+    data:
+      - secretKey: tls.crt
+        remoteRef: {key: opencheque/publisher/tls, property: tls.crt}
+      - secretKey: tls.key
+        remoteRef: {key: opencheque/publisher/tls, property: tls.key}
+      - secretKey: ca.crt
+        remoteRef: {key: opencheque/publisher/tls, property: ca.crt}

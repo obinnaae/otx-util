@@ -1,0 +1,172 @@
+{{- range $name, $w := .Values.workloads }}
+{{- if and (eq $.Values.profile "production") (not (regexMatch "^.+@sha256:[a-f0-9]{64}$" $w.image)) }}
+{{- fail (printf "production workload %s requires an image digest" $name) }}
+{{- end }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}
+automountServiceAccountToken: false
+{{- if $w.persistence }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}-data
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- with $w.persistence.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ $w.persistence.size }}
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  replicas: {{ default 1 $w.replicas }}
+  revisionHistoryLimit: 3
+  {{- if or $w.persistence (eq (default "" $w.strategy) "Recreate") }}
+  strategy:
+    type: Recreate
+  {{- else }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  {{- end }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $name }}
+        app.kubernetes.io/part-of: opencheque
+      annotations:
+        checksum/config: {{ toJson $.Values.configMaps | sha256sum }}
+        opencheque.io/secret-contract: "v1"
+        opencheque.io/config-revision: {{ default "initial" $w.revision | quote }}
+    spec:
+      serviceAccountName: {{ $name }}
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ default 10001 $w.uid }}
+        runAsGroup: {{ default 10001 $w.uid }}
+        fsGroup: {{ default 10001 $w.uid }}
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: {{ $name }}
+          image: {{ required "workload image is required" $w.image | quote }}
+          imagePullPolicy: {{ default "IfNotPresent" $w.imagePullPolicy }}
+          {{- with $w.command }}
+          command: {{ toJson . }}
+          {{- end }}
+          {{- with $w.args }}
+          args: {{ toJson . }}
+          {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: {{ if hasKey $w "readOnlyRootFilesystem" }}{{ $w.readOnlyRootFilesystem }}{{ else }}true{{ end }}
+            capabilities:
+              drop: [ALL]
+          {{- if $w.env }}
+          env:
+            {{- with $w.env }}
+{{ toYaml . | indent 12 }}
+            {{- end }}
+          {{- end }}
+          ports:
+            - name: service
+              containerPort: {{ $w.port }}
+          {{- with $w.readinessProbe }}
+          readinessProbe:
+{{ toYaml . | indent 12 }}
+          {{- end }}
+          {{- with $w.livenessProbe }}
+          livenessProbe:
+{{ toYaml . | indent 12 }}
+          {{- end }}
+          {{- with $w.startupProbe }}
+          startupProbe:
+{{ toYaml . | indent 12 }}
+          {{- end }}
+          resources:
+{{ toYaml (required "resource requests and limits are required" $w.resources) | indent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            {{- if $w.persistence }}
+            - name: data
+              mountPath: {{ $w.persistence.mountPath }}
+            {{- end }}
+            {{- range $i, $mount := $w.readOnlyVolumes }}
+            - name: vendor-driver-{{ $i }}
+              mountPath: {{ $mount.mountPath }}
+              readOnly: true
+            {{- end }}
+            {{- range $i, $mount := $w.secretMounts }}
+            - name: secret-{{ $i }}
+              mountPath: {{ $mount.mountPath }}
+              readOnly: true
+            {{- end }}
+            {{- range $i, $mount := $w.configMounts }}
+            - name: config-{{ $i }}
+              mountPath: {{ $mount.mountPath }}
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
+        {{- if $w.persistence }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ $name }}-data
+        {{- end }}
+        {{- range $i, $mount := $w.readOnlyVolumes }}
+        - name: vendor-driver-{{ $i }}
+          persistentVolumeClaim:
+            claimName: {{ $mount.claimName }}
+            readOnly: true
+        {{- end }}
+        {{- range $i, $mount := $w.secretMounts }}
+        - name: secret-{{ $i }}
+          secret:
+            secretName: {{ $mount.name }}
+            defaultMode: 0440
+        {{- end }}
+        {{- range $i, $mount := $w.configMounts }}
+        - name: config-{{ $i }}
+          configMap:
+            name: {{ $mount.name }}
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+  ports:
+    - name: service
+      port: {{ $w.port }}
+      targetPort: service
+    {{- with $w.extraServicePorts }}
+{{ toYaml . | indent 4 }}
+    {{- end }}
+{{- end }}

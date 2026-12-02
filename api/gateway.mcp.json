@@ -1,0 +1,2317 @@
+{
+  "explain_outputs": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "ok": {},
+      "data": {},
+      "error": {},
+      "details": {},
+      "billing": {},
+      "retry_hint": {}
+    },
+    "required": [
+      "ok",
+      "data",
+      "error",
+      "details",
+      "billing",
+      "retry_hint"
+    ],
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "data": {
+            "$ref": "#/$defs/Explanation"
+          },
+          "error": {
+            "type": "null"
+          },
+          "details": {
+            "type": "null"
+          },
+          "billing": {
+            "type": "null"
+          },
+          "retry_hint": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "data": {
+            "type": "null"
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "ACTOR_INVALID",
+              "AGENT_SPONSOR_INVALID",
+              "ANSWER_INVALID",
+              "AUTHORIZATION_INVALID",
+              "BASELINE_VIOLATION",
+              "BUDGET_EXHAUSTED",
+              "BUDGET_PROOF_INVALID",
+              "CASE_EXPIRED",
+              "CASE_LIMIT",
+              "CASE_NOT_AUTHORISED",
+              "CASE_NOT_FOUND",
+              "CATALOGUE_UNAVAILABLE",
+              "CLAIM_UNAVAILABLE",
+              "CONSENT_ALREADY_USED",
+              "CONSENT_BUSY",
+              "CONSENT_CODE_INVALID",
+              "CONSENT_CONFLICT",
+              "CONSENT_CONTACT_MISMATCH",
+              "CONSENT_DELIVERY_INVALID",
+              "CONSENT_DELIVERY_NOT_CONFIGURED",
+              "CONSENT_EXPIRED",
+              "CONSENT_HOLDER_MISMATCH",
+              "CONSENT_INVALID",
+              "CONSENT_LOCKED",
+              "CONSENT_RATE_LIMIT",
+              "CONSENT_REQUIRED",
+              "CONSENT_RESEND_CONFLICT",
+              "CONSENT_RESEND_PENDING",
+              "CONSENT_RESEND_TOO_SOON",
+              "CONSENT_RESPONSE_KEY_REQUIRED",
+              "CONSENT_REUSED",
+              "CONSENT_SCOPE_LOCKED",
+              "CONSENT_SCOPE_MISMATCH",
+              "CONSENT_SEND_LIMIT",
+              "CONSENT_SESSION_CAP_REACHED",
+              "CONSENT_SESSION_CLOSED",
+              "CONSENT_WITHDRAWN",
+              "CONSUMER_NOT_FOUND",
+              "CORRECTION_IN_PROGRESS",
+              "CORRECTION_REFERENCE_INVALID",
+              "CORRECTION_SCOPE_MISMATCH",
+              "CORRECTION_SUBJECT_MISMATCH",
+              "COUNTRY_NOT_ACTIVE",
+              "CURRENCY_MISMATCH",
+              "DELIVERY_CAP_REACHED",
+              "DELIVERY_NOT_CONFIGURED",
+              "DELIVERY_PROOF_INVALID",
+              "DELIVERY_UNAVAILABLE",
+              "DEMAND_ATTEMPT_CONFLICT",
+              "DEMAND_PLAN_UNKNOWN",
+              "DEMAND_PROOF_INVALID",
+              "DISPUTE_NOT_AWAITING_CONSENT",
+              "DISPUTE_NOT_FOUND",
+              "DUAL_CONTROL_REQUIRED",
+              "EMAIL_FALLBACK_NOT_READY",
+              "EMAIL_REFERENCE_NOT_FOUND",
+              "ERR_OUTPUT_VIOLATION",
+              "ERR_RESPONSE_OVERSIZE",
+              "FRESH_CORRECTION_CONSENT_REQUIRED",
+              "GATEWAY_NOT_REGISTERED",
+              "HOSTED_CONSENT_REQUIRED",
+              "HUMAN_ACTION_REQUIRED",
+              "HUMAN_REQUIRED",
+              "IDEMPOTENCY_CONFLICT",
+              "INSUFFICIENT_FUNDS",
+              "INTERNAL",
+              "INVALID_CONFIGURATION",
+              "INVALID_CONTACT",
+              "INVALID_ENVELOPE",
+              "INVALID_KEY",
+              "INVALID_REFERENCE",
+              "INVALID_REQUEST",
+              "INVALID_SESSION",
+              "KEY_NOT_TRUSTED",
+              "MANIFEST_INVALID",
+              "METHOD_NOT_ALLOWED",
+              "NODE_KEY_REVOKED",
+              "NODE_UNAVAILABLE",
+              "NOTICE_PURPOSE_TRANSLATION_MISSING",
+              "NOTICE_TRANSLATION_MISSING",
+              "NOT_ELIGIBLE",
+              "NO_MATCH",
+              "NO_OFFERINGS",
+              "OAUTH_DPOP_REPLAY",
+              "OAUTH_INVALID_DPOP_PROOF",
+              "OAUTH_INVALID_TOKEN",
+              "OAUTH_REQUIRED",
+              "OAUTH_TOKEN_RATE_LIMIT",
+              "OFFERING_VERSION_CHANGED",
+              "ONE_PUBLISHER_PER_CALL",
+              "POLICY_DENIED",
+              "POLICY_DOWNGRADE_FORBIDDEN",
+              "PROGRAM_CATALOGUE_LIMIT",
+              "PROGRAM_INVALID",
+              "PROGRAM_RETIRED",
+              "PROGRAM_UNAVAILABLE_AT_PUBLISHER",
+              "PROVIDER_SELECTION_LOCKED",
+              "PROVIDER_SELECTION_UNKNOWN",
+              "PROVIDER_UNKNOWN",
+              "PUBLISHER_UNAVAILABLE",
+              "RECEIPT_NOT_FOUND",
+              "REGIME_FLOOR_VIOLATION",
+              "RELEASE_EVIDENCE_REQUIRED",
+              "REQUEST_PROOF_INVALID",
+              "REQUEST_REPLAY",
+              "REQUEST_TOO_LARGE",
+              "REQUIRED_OFFERING",
+              "RESEND_IDEMPOTENCY_CONFLICT",
+              "RESPONSE_ALREADY_CONSUMED",
+              "ROUTE_NOT_FOUND",
+              "SANDBOX_ORIGIN_MISMATCH",
+              "SESSION_NOT_FOUND",
+              "SETTINGS_CURRENCY_REQUIRED",
+              "SIGNED_NOTICE_REQUIRED",
+              "SINGLE_OFFERING_REQUIRED",
+              "SPEND_CAP_REACHED",
+              "SPONSOR_REQUIRED",
+              "SUBJECT_REF_UNKNOWN",
+              "TARGET_SUSPENDED",
+              "TICKET_INVALID",
+              "UNAUTHENTICATED",
+              "UNCERTAIN_DELIVERY",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "UPDATE_PENDING",
+              "UPSTREAM_INVALID",
+              "UPSTREAM_UNAVAILABLE",
+              "USAGE_RECEIPT_INVALID",
+              "VAULT_BUSY",
+              "VAULT_CONFIGURATION_INVALID",
+              "VAULT_RESPONSE_INVALID",
+              "VAULT_UNAVAILABLE",
+              "VOLUME_CAP_REACHED"
+            ]
+          },
+          "details": {},
+          "billing": {
+            "enum": [
+              "NOT_CAPTURED",
+              "UNKNOWN"
+            ]
+          },
+          "retry_hint": {
+            "type": "string"
+          }
+        }
+      }
+    ],
+    "$defs": {
+      "Explanation": {
+        "type": "object",
+        "properties": {
+          "receipt_id": {
+            "type": "string"
+          },
+          "outputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "declared_outputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "offering_digest": {
+            "type": "string"
+          },
+          "assurance": {
+            "const": "STANDARD"
+          },
+          "evidence": {
+            "const": "PROVIDER_SIGNED"
+          }
+        },
+        "required": [
+          "receipt_id",
+          "outputs",
+          "declared_outputs",
+          "offering_digest",
+          "assurance",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "get_consent_status": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "ok": {},
+      "data": {},
+      "error": {},
+      "details": {},
+      "billing": {},
+      "retry_hint": {}
+    },
+    "required": [
+      "ok",
+      "data",
+      "error",
+      "details",
+      "billing",
+      "retry_hint"
+    ],
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "data": {
+            "$ref": "#/$defs/AgentStatus"
+          },
+          "error": {
+            "type": "null"
+          },
+          "details": {
+            "type": "null"
+          },
+          "billing": {
+            "type": "null"
+          },
+          "retry_hint": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "data": {
+            "type": "null"
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "ACTOR_INVALID",
+              "AGENT_SPONSOR_INVALID",
+              "ANSWER_INVALID",
+              "AUTHORIZATION_INVALID",
+              "BASELINE_VIOLATION",
+              "BUDGET_EXHAUSTED",
+              "BUDGET_PROOF_INVALID",
+              "CASE_EXPIRED",
+              "CASE_LIMIT",
+              "CASE_NOT_AUTHORISED",
+              "CASE_NOT_FOUND",
+              "CATALOGUE_UNAVAILABLE",
+              "CLAIM_UNAVAILABLE",
+              "CONSENT_ALREADY_USED",
+              "CONSENT_BUSY",
+              "CONSENT_CODE_INVALID",
+              "CONSENT_CONFLICT",
+              "CONSENT_CONTACT_MISMATCH",
+              "CONSENT_DELIVERY_INVALID",
+              "CONSENT_DELIVERY_NOT_CONFIGURED",
+              "CONSENT_EXPIRED",
+              "CONSENT_HOLDER_MISMATCH",
+              "CONSENT_INVALID",
+              "CONSENT_LOCKED",
+              "CONSENT_RATE_LIMIT",
+              "CONSENT_REQUIRED",
+              "CONSENT_RESEND_CONFLICT",
+              "CONSENT_RESEND_PENDING",
+              "CONSENT_RESEND_TOO_SOON",
+              "CONSENT_RESPONSE_KEY_REQUIRED",
+              "CONSENT_REUSED",
+              "CONSENT_SCOPE_LOCKED",
+              "CONSENT_SCOPE_MISMATCH",
+              "CONSENT_SEND_LIMIT",
+              "CONSENT_SESSION_CAP_REACHED",
+              "CONSENT_SESSION_CLOSED",
+              "CONSENT_WITHDRAWN",
+              "CONSUMER_NOT_FOUND",
+              "CORRECTION_IN_PROGRESS",
+              "CORRECTION_REFERENCE_INVALID",
+              "CORRECTION_SCOPE_MISMATCH",
+              "CORRECTION_SUBJECT_MISMATCH",
+              "COUNTRY_NOT_ACTIVE",
+              "CURRENCY_MISMATCH",
+              "DELIVERY_CAP_REACHED",
+              "DELIVERY_NOT_CONFIGURED",
+              "DELIVERY_PROOF_INVALID",
+              "DELIVERY_UNAVAILABLE",
+              "DEMAND_ATTEMPT_CONFLICT",
+              "DEMAND_PLAN_UNKNOWN",
+              "DEMAND_PROOF_INVALID",
+              "DISPUTE_NOT_AWAITING_CONSENT",
+              "DISPUTE_NOT_FOUND",
+              "DUAL_CONTROL_REQUIRED",
+              "EMAIL_FALLBACK_NOT_READY",
+              "EMAIL_REFERENCE_NOT_FOUND",
+              "ERR_OUTPUT_VIOLATION",
+              "ERR_RESPONSE_OVERSIZE",
+              "FRESH_CORRECTION_CONSENT_REQUIRED",
+              "GATEWAY_NOT_REGISTERED",
+              "HOSTED_CONSENT_REQUIRED",
+              "HUMAN_ACTION_REQUIRED",
+              "HUMAN_REQUIRED",
+              "IDEMPOTENCY_CONFLICT",
+              "INSUFFICIENT_FUNDS",
+              "INTERNAL",
+              "INVALID_CONFIGURATION",
+              "INVALID_CONTACT",
+              "INVALID_ENVELOPE",
+              "INVALID_KEY",
+              "INVALID_REFERENCE",
+              "INVALID_REQUEST",
+              "INVALID_SESSION",
+              "KEY_NOT_TRUSTED",
+              "MANIFEST_INVALID",
+              "METHOD_NOT_ALLOWED",
+              "NODE_KEY_REVOKED",
+              "NODE_UNAVAILABLE",
+              "NOTICE_PURPOSE_TRANSLATION_MISSING",
+              "NOTICE_TRANSLATION_MISSING",
+              "NOT_ELIGIBLE",
+              "NO_MATCH",
+              "NO_OFFERINGS",
+              "OAUTH_DPOP_REPLAY",
+              "OAUTH_INVALID_DPOP_PROOF",
+              "OAUTH_INVALID_TOKEN",
+              "OAUTH_REQUIRED",
+              "OAUTH_TOKEN_RATE_LIMIT",
+              "OFFERING_VERSION_CHANGED",
+              "ONE_PUBLISHER_PER_CALL",
+              "POLICY_DENIED",
+              "POLICY_DOWNGRADE_FORBIDDEN",
+              "PROGRAM_CATALOGUE_LIMIT",
+              "PROGRAM_INVALID",
+              "PROGRAM_RETIRED",
+              "PROGRAM_UNAVAILABLE_AT_PUBLISHER",
+              "PROVIDER_SELECTION_LOCKED",
+              "PROVIDER_SELECTION_UNKNOWN",
+              "PROVIDER_UNKNOWN",
+              "PUBLISHER_UNAVAILABLE",
+              "RECEIPT_NOT_FOUND",
+              "REGIME_FLOOR_VIOLATION",
+              "RELEASE_EVIDENCE_REQUIRED",
+              "REQUEST_PROOF_INVALID",
+              "REQUEST_REPLAY",
+              "REQUEST_TOO_LARGE",
+              "REQUIRED_OFFERING",
+              "RESEND_IDEMPOTENCY_CONFLICT",
+              "RESPONSE_ALREADY_CONSUMED",
+              "ROUTE_NOT_FOUND",
+              "SANDBOX_ORIGIN_MISMATCH",
+              "SESSION_NOT_FOUND",
+              "SETTINGS_CURRENCY_REQUIRED",
+              "SIGNED_NOTICE_REQUIRED",
+              "SINGLE_OFFERING_REQUIRED",
+              "SPEND_CAP_REACHED",
+              "SPONSOR_REQUIRED",
+              "SUBJECT_REF_UNKNOWN",
+              "TARGET_SUSPENDED",
+              "TICKET_INVALID",
+              "UNAUTHENTICATED",
+              "UNCERTAIN_DELIVERY",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "UPDATE_PENDING",
+              "UPSTREAM_INVALID",
+              "UPSTREAM_UNAVAILABLE",
+              "USAGE_RECEIPT_INVALID",
+              "VAULT_BUSY",
+              "VAULT_CONFIGURATION_INVALID",
+              "VAULT_RESPONSE_INVALID",
+              "VAULT_UNAVAILABLE",
+              "VOLUME_CAP_REACHED"
+            ]
+          },
+          "details": {},
+          "billing": {
+            "enum": [
+              "NOT_CAPTURED",
+              "UNKNOWN"
+            ]
+          },
+          "retry_hint": {
+            "type": "string"
+          }
+        }
+      }
+    ],
+    "$defs": {
+      "AgentStatus": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "status": {
+            "type": "string"
+          },
+          "authorization_id": {
+            "type": "string"
+          },
+          "delivery": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Delivery"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_hint": {
+            "const": "\u2022\u2022\u2022\u2022"
+          }
+        },
+        "required": [
+          "case_id",
+          "status",
+          "session_id",
+          "contact_hint"
+        ]
+      },
+      "Delivery": {
+        "type": "object",
+        "properties": {
+          "medium": {
+            "type": "string",
+            "enum": [
+              "PHONE",
+              "EMAIL"
+            ]
+          },
+          "sends_remaining": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "email_fallback_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "resend_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "medium",
+          "sends_remaining"
+        ]
+      }
+    }
+  },
+  "get_receipt": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "ok": {},
+      "data": {},
+      "error": {},
+      "details": {},
+      "billing": {},
+      "retry_hint": {}
+    },
+    "required": [
+      "ok",
+      "data",
+      "error",
+      "details",
+      "billing",
+      "retry_hint"
+    ],
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "data": {
+            "$ref": "#/$defs/AnsweredItem"
+          },
+          "error": {
+            "type": "null"
+          },
+          "details": {
+            "type": "null"
+          },
+          "billing": {
+            "type": "null"
+          },
+          "retry_hint": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "data": {
+            "type": "null"
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "ACTOR_INVALID",
+              "AGENT_SPONSOR_INVALID",
+              "ANSWER_INVALID",
+              "AUTHORIZATION_INVALID",
+              "BASELINE_VIOLATION",
+              "BUDGET_EXHAUSTED",
+              "BUDGET_PROOF_INVALID",
+              "CASE_EXPIRED",
+              "CASE_LIMIT",
+              "CASE_NOT_AUTHORISED",
+              "CASE_NOT_FOUND",
+              "CATALOGUE_UNAVAILABLE",
+              "CLAIM_UNAVAILABLE",
+              "CONSENT_ALREADY_USED",
+              "CONSENT_BUSY",
+              "CONSENT_CODE_INVALID",
+              "CONSENT_CONFLICT",
+              "CONSENT_CONTACT_MISMATCH",
+              "CONSENT_DELIVERY_INVALID",
+              "CONSENT_DELIVERY_NOT_CONFIGURED",
+              "CONSENT_EXPIRED",
+              "CONSENT_HOLDER_MISMATCH",
+              "CONSENT_INVALID",
+              "CONSENT_LOCKED",
+              "CONSENT_RATE_LIMIT",
+              "CONSENT_REQUIRED",
+              "CONSENT_RESEND_CONFLICT",
+              "CONSENT_RESEND_PENDING",
+              "CONSENT_RESEND_TOO_SOON",
+              "CONSENT_RESPONSE_KEY_REQUIRED",
+              "CONSENT_REUSED",
+              "CONSENT_SCOPE_LOCKED",
+              "CONSENT_SCOPE_MISMATCH",
+              "CONSENT_SEND_LIMIT",
+              "CONSENT_SESSION_CAP_REACHED",
+              "CONSENT_SESSION_CLOSED",
+              "CONSENT_WITHDRAWN",
+              "CONSUMER_NOT_FOUND",
+              "CORRECTION_IN_PROGRESS",
+              "CORRECTION_REFERENCE_INVALID",
+              "CORRECTION_SCOPE_MISMATCH",
+              "CORRECTION_SUBJECT_MISMATCH",
+              "COUNTRY_NOT_ACTIVE",
+              "CURRENCY_MISMATCH",
+              "DELIVERY_CAP_REACHED",
+              "DELIVERY_NOT_CONFIGURED",
+              "DELIVERY_PROOF_INVALID",
+              "DELIVERY_UNAVAILABLE",
+              "DEMAND_ATTEMPT_CONFLICT",
+              "DEMAND_PLAN_UNKNOWN",
+              "DEMAND_PROOF_INVALID",
+              "DISPUTE_NOT_AWAITING_CONSENT",
+              "DISPUTE_NOT_FOUND",
+              "DUAL_CONTROL_REQUIRED",
+              "EMAIL_FALLBACK_NOT_READY",
+              "EMAIL_REFERENCE_NOT_FOUND",
+              "ERR_OUTPUT_VIOLATION",
+              "ERR_RESPONSE_OVERSIZE",
+              "FRESH_CORRECTION_CONSENT_REQUIRED",
+              "GATEWAY_NOT_REGISTERED",
+              "HOSTED_CONSENT_REQUIRED",
+              "HUMAN_ACTION_REQUIRED",
+              "HUMAN_REQUIRED",
+              "IDEMPOTENCY_CONFLICT",
+              "INSUFFICIENT_FUNDS",
+              "INTERNAL",
+              "INVALID_CONFIGURATION",
+              "INVALID_CONTACT",
+              "INVALID_ENVELOPE",
+              "INVALID_KEY",
+              "INVALID_REFERENCE",
+              "INVALID_REQUEST",
+              "INVALID_SESSION",
+              "KEY_NOT_TRUSTED",
+              "MANIFEST_INVALID",
+              "METHOD_NOT_ALLOWED",
+              "NODE_KEY_REVOKED",
+              "NODE_UNAVAILABLE",
+              "NOTICE_PURPOSE_TRANSLATION_MISSING",
+              "NOTICE_TRANSLATION_MISSING",
+              "NOT_ELIGIBLE",
+              "NO_MATCH",
+              "NO_OFFERINGS",
+              "OAUTH_DPOP_REPLAY",
+              "OAUTH_INVALID_DPOP_PROOF",
+              "OAUTH_INVALID_TOKEN",
+              "OAUTH_REQUIRED",
+              "OAUTH_TOKEN_RATE_LIMIT",
+              "OFFERING_VERSION_CHANGED",
+              "ONE_PUBLISHER_PER_CALL",
+              "POLICY_DENIED",
+              "POLICY_DOWNGRADE_FORBIDDEN",
+              "PROGRAM_CATALOGUE_LIMIT",
+              "PROGRAM_INVALID",
+              "PROGRAM_RETIRED",
+              "PROGRAM_UNAVAILABLE_AT_PUBLISHER",
+              "PROVIDER_SELECTION_LOCKED",
+              "PROVIDER_SELECTION_UNKNOWN",
+              "PROVIDER_UNKNOWN",
+              "PUBLISHER_UNAVAILABLE",
+              "RECEIPT_NOT_FOUND",
+              "REGIME_FLOOR_VIOLATION",
+              "RELEASE_EVIDENCE_REQUIRED",
+              "REQUEST_PROOF_INVALID",
+              "REQUEST_REPLAY",
+              "REQUEST_TOO_LARGE",
+              "REQUIRED_OFFERING",
+              "RESEND_IDEMPOTENCY_CONFLICT",
+              "RESPONSE_ALREADY_CONSUMED",
+              "ROUTE_NOT_FOUND",
+              "SANDBOX_ORIGIN_MISMATCH",
+              "SESSION_NOT_FOUND",
+              "SETTINGS_CURRENCY_REQUIRED",
+              "SIGNED_NOTICE_REQUIRED",
+              "SINGLE_OFFERING_REQUIRED",
+              "SPEND_CAP_REACHED",
+              "SPONSOR_REQUIRED",
+              "SUBJECT_REF_UNKNOWN",
+              "TARGET_SUSPENDED",
+              "TICKET_INVALID",
+              "UNAUTHENTICATED",
+              "UNCERTAIN_DELIVERY",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "UPDATE_PENDING",
+              "UPSTREAM_INVALID",
+              "UPSTREAM_UNAVAILABLE",
+              "USAGE_RECEIPT_INVALID",
+              "VAULT_BUSY",
+              "VAULT_CONFIGURATION_INVALID",
+              "VAULT_RESPONSE_INVALID",
+              "VAULT_UNAVAILABLE",
+              "VOLUME_CAP_REACHED"
+            ]
+          },
+          "details": {},
+          "billing": {
+            "enum": [
+              "NOT_CAPTURED",
+              "UNKNOWN"
+            ]
+          },
+          "retry_hint": {
+            "type": "string"
+          }
+        }
+      }
+    ],
+    "$defs": {
+      "AnsweredItem": {
+        "type": "object",
+        "properties": {
+          "offering_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ANSWERED"
+            ]
+          },
+          "outputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "receipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offering_id",
+          "status",
+          "outputs",
+          "receipt_id",
+          "receipt"
+        ]
+      }
+    }
+  },
+  "list_offerings": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "ok": {},
+      "data": {},
+      "error": {},
+      "details": {},
+      "billing": {},
+      "retry_hint": {}
+    },
+    "required": [
+      "ok",
+      "data",
+      "error",
+      "details",
+      "billing",
+      "retry_hint"
+    ],
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "data": {
+            "$ref": "#/$defs/AgentCatalogue"
+          },
+          "error": {
+            "type": "null"
+          },
+          "details": {
+            "type": "null"
+          },
+          "billing": {
+            "type": "null"
+          },
+          "retry_hint": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "data": {
+            "type": "null"
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "ACTOR_INVALID",
+              "AGENT_SPONSOR_INVALID",
+              "ANSWER_INVALID",
+              "AUTHORIZATION_INVALID",
+              "BASELINE_VIOLATION",
+              "BUDGET_EXHAUSTED",
+              "BUDGET_PROOF_INVALID",
+              "CASE_EXPIRED",
+              "CASE_LIMIT",
+              "CASE_NOT_AUTHORISED",
+              "CASE_NOT_FOUND",
+              "CATALOGUE_UNAVAILABLE",
+              "CLAIM_UNAVAILABLE",
+              "CONSENT_ALREADY_USED",
+              "CONSENT_BUSY",
+              "CONSENT_CODE_INVALID",
+              "CONSENT_CONFLICT",
+              "CONSENT_CONTACT_MISMATCH",
+              "CONSENT_DELIVERY_INVALID",
+              "CONSENT_DELIVERY_NOT_CONFIGURED",
+              "CONSENT_EXPIRED",
+              "CONSENT_HOLDER_MISMATCH",
+              "CONSENT_INVALID",
+              "CONSENT_LOCKED",
+              "CONSENT_RATE_LIMIT",
+              "CONSENT_REQUIRED",
+              "CONSENT_RESEND_CONFLICT",
+              "CONSENT_RESEND_PENDING",
+              "CONSENT_RESEND_TOO_SOON",
+              "CONSENT_RESPONSE_KEY_REQUIRED",
+              "CONSENT_REUSED",
+              "CONSENT_SCOPE_LOCKED",
+              "CONSENT_SCOPE_MISMATCH",
+              "CONSENT_SEND_LIMIT",
+              "CONSENT_SESSION_CAP_REACHED",
+              "CONSENT_SESSION_CLOSED",
+              "CONSENT_WITHDRAWN",
+              "CONSUMER_NOT_FOUND",
+              "CORRECTION_IN_PROGRESS",
+              "CORRECTION_REFERENCE_INVALID",
+              "CORRECTION_SCOPE_MISMATCH",
+              "CORRECTION_SUBJECT_MISMATCH",
+              "COUNTRY_NOT_ACTIVE",
+              "CURRENCY_MISMATCH",
+              "DELIVERY_CAP_REACHED",
+              "DELIVERY_NOT_CONFIGURED",
+              "DELIVERY_PROOF_INVALID",
+              "DELIVERY_UNAVAILABLE",
+              "DEMAND_ATTEMPT_CONFLICT",
+              "DEMAND_PLAN_UNKNOWN",
+              "DEMAND_PROOF_INVALID",
+              "DISPUTE_NOT_AWAITING_CONSENT",
+              "DISPUTE_NOT_FOUND",
+              "DUAL_CONTROL_REQUIRED",
+              "EMAIL_FALLBACK_NOT_READY",
+              "EMAIL_REFERENCE_NOT_FOUND",
+              "ERR_OUTPUT_VIOLATION",
+              "ERR_RESPONSE_OVERSIZE",
+              "FRESH_CORRECTION_CONSENT_REQUIRED",
+              "GATEWAY_NOT_REGISTERED",
+              "HOSTED_CONSENT_REQUIRED",
+              "HUMAN_ACTION_REQUIRED",
+              "HUMAN_REQUIRED",
+              "IDEMPOTENCY_CONFLICT",
+              "INSUFFICIENT_FUNDS",
+              "INTERNAL",
+              "INVALID_CONFIGURATION",
+              "INVALID_CONTACT",
+              "INVALID_ENVELOPE",
+              "INVALID_KEY",
+              "INVALID_REFERENCE",
+              "INVALID_REQUEST",
+              "INVALID_SESSION",
+              "KEY_NOT_TRUSTED",
+              "MANIFEST_INVALID",
+              "METHOD_NOT_ALLOWED",
+              "NODE_KEY_REVOKED",
+              "NODE_UNAVAILABLE",
+              "NOTICE_PURPOSE_TRANSLATION_MISSING",
+              "NOTICE_TRANSLATION_MISSING",
+              "NOT_ELIGIBLE",
+              "NO_MATCH",
+              "NO_OFFERINGS",
+              "OAUTH_DPOP_REPLAY",
+              "OAUTH_INVALID_DPOP_PROOF",
+              "OAUTH_INVALID_TOKEN",
+              "OAUTH_REQUIRED",
+              "OAUTH_TOKEN_RATE_LIMIT",
+              "OFFERING_VERSION_CHANGED",
+              "ONE_PUBLISHER_PER_CALL",
+              "POLICY_DENIED",
+              "POLICY_DOWNGRADE_FORBIDDEN",
+              "PROGRAM_CATALOGUE_LIMIT",
+              "PROGRAM_INVALID",
+              "PROGRAM_RETIRED",
+              "PROGRAM_UNAVAILABLE_AT_PUBLISHER",
+              "PROVIDER_SELECTION_LOCKED",
+              "PROVIDER_SELECTION_UNKNOWN",
+              "PROVIDER_UNKNOWN",
+              "PUBLISHER_UNAVAILABLE",
+              "RECEIPT_NOT_FOUND",
+              "REGIME_FLOOR_VIOLATION",
+              "RELEASE_EVIDENCE_REQUIRED",
+              "REQUEST_PROOF_INVALID",
+              "REQUEST_REPLAY",
+              "REQUEST_TOO_LARGE",
+              "REQUIRED_OFFERING",
+              "RESEND_IDEMPOTENCY_CONFLICT",
+              "RESPONSE_ALREADY_CONSUMED",
+              "ROUTE_NOT_FOUND",
+              "SANDBOX_ORIGIN_MISMATCH",
+              "SESSION_NOT_FOUND",
+              "SETTINGS_CURRENCY_REQUIRED",
+              "SIGNED_NOTICE_REQUIRED",
+              "SINGLE_OFFERING_REQUIRED",
+              "SPEND_CAP_REACHED",
+              "SPONSOR_REQUIRED",
+              "SUBJECT_REF_UNKNOWN",
+              "TARGET_SUSPENDED",
+              "TICKET_INVALID",
+              "UNAUTHENTICATED",
+              "UNCERTAIN_DELIVERY",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "UPDATE_PENDING",
+              "UPSTREAM_INVALID",
+              "UPSTREAM_UNAVAILABLE",
+              "USAGE_RECEIPT_INVALID",
+              "VAULT_BUSY",
+              "VAULT_CONFIGURATION_INVALID",
+              "VAULT_RESPONSE_INVALID",
+              "VAULT_UNAVAILABLE",
+              "VOLUME_CAP_REACHED"
+            ]
+          },
+          "details": {},
+          "billing": {
+            "enum": [
+              "NOT_CAPTURED",
+              "UNKNOWN"
+            ]
+          },
+          "retry_hint": {
+            "type": "string"
+          }
+        }
+      }
+    ],
+    "$defs": {
+      "AgentCatalogue": {
+        "type": "object",
+        "properties": {
+          "environment": {
+            "type": "string"
+          },
+          "offerings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/AgentOffering"
+            }
+          },
+          "programs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/SignedProgram"
+            }
+          }
+        },
+        "required": [
+          "environment",
+          "offerings"
+        ]
+      },
+      "AgentOffering": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/Offering"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "outputs": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "required": [
+              "outputs"
+            ]
+          }
+        ]
+      },
+      "Offering": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "publisher_id": {
+            "type": "string"
+          },
+          "claim": {
+            "type": "string"
+          },
+          "price_minor": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "consent_required": {
+            "type": "boolean"
+          },
+          "consent_level": {
+            "type": "string"
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "purposes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "eligible_purposes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "availability": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "publisher_id",
+          "claim",
+          "price_minor",
+          "currency",
+          "consent_required",
+          "consent_level",
+          "media",
+          "purposes",
+          "eligible",
+          "eligible_purposes",
+          "availability"
+        ]
+      },
+      "SignedProgram": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "$ref": "#/$defs/Program"
+          },
+          "manifest": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "consumer_id": {
+            "type": "string"
+          },
+          "publisher_id": {
+            "type": "string"
+          },
+          "local_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document",
+          "manifest",
+          "environment"
+        ],
+        "additionalProperties": false
+      },
+      "Program": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ProgramItem"
+            },
+            "minItems": 1,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "purpose",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ProgramItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "claim": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "claim",
+          "version",
+          "required"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "open_case": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "ok": {},
+      "data": {},
+      "error": {},
+      "details": {},
+      "billing": {},
+      "retry_hint": {}
+    },
+    "required": [
+      "ok",
+      "data",
+      "error",
+      "details",
+      "billing",
+      "retry_hint"
+    ],
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "data": {
+            "$ref": "#/$defs/CaseOpened"
+          },
+          "error": {
+            "type": "null"
+          },
+          "details": {
+            "type": "null"
+          },
+          "billing": {
+            "type": "null"
+          },
+          "retry_hint": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "data": {
+            "type": "null"
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "ACTOR_INVALID",
+              "AGENT_SPONSOR_INVALID",
+              "ANSWER_INVALID",
+              "AUTHORIZATION_INVALID",
+              "BASELINE_VIOLATION",
+              "BUDGET_EXHAUSTED",
+              "BUDGET_PROOF_INVALID",
+              "CASE_EXPIRED",
+              "CASE_LIMIT",
+              "CASE_NOT_AUTHORISED",
+              "CASE_NOT_FOUND",
+              "CATALOGUE_UNAVAILABLE",
+              "CLAIM_UNAVAILABLE",
+              "CONSENT_ALREADY_USED",
+              "CONSENT_BUSY",
+              "CONSENT_CODE_INVALID",
+              "CONSENT_CONFLICT",
+              "CONSENT_CONTACT_MISMATCH",
+              "CONSENT_DELIVERY_INVALID",
+              "CONSENT_DELIVERY_NOT_CONFIGURED",
+              "CONSENT_EXPIRED",
+              "CONSENT_HOLDER_MISMATCH",
+              "CONSENT_INVALID",
+              "CONSENT_LOCKED",
+              "CONSENT_RATE_LIMIT",
+              "CONSENT_REQUIRED",
+              "CONSENT_RESEND_CONFLICT",
+              "CONSENT_RESEND_PENDING",
+              "CONSENT_RESEND_TOO_SOON",
+              "CONSENT_RESPONSE_KEY_REQUIRED",
+              "CONSENT_REUSED",
+              "CONSENT_SCOPE_LOCKED",
+              "CONSENT_SCOPE_MISMATCH",
+              "CONSENT_SEND_LIMIT",
+              "CONSENT_SESSION_CAP_REACHED",
+              "CONSENT_SESSION_CLOSED",
+              "CONSENT_WITHDRAWN",
+              "CONSUMER_NOT_FOUND",
+              "CORRECTION_IN_PROGRESS",
+              "CORRECTION_REFERENCE_INVALID",
+              "CORRECTION_SCOPE_MISMATCH",
+              "CORRECTION_SUBJECT_MISMATCH",
+              "COUNTRY_NOT_ACTIVE",
+              "CURRENCY_MISMATCH",
+              "DELIVERY_CAP_REACHED",
+              "DELIVERY_NOT_CONFIGURED",
+              "DELIVERY_PROOF_INVALID",
+              "DELIVERY_UNAVAILABLE",
+              "DEMAND_ATTEMPT_CONFLICT",
+              "DEMAND_PLAN_UNKNOWN",
+              "DEMAND_PROOF_INVALID",
+              "DISPUTE_NOT_AWAITING_CONSENT",
+              "DISPUTE_NOT_FOUND",
+              "DUAL_CONTROL_REQUIRED",
+              "EMAIL_FALLBACK_NOT_READY",
+              "EMAIL_REFERENCE_NOT_FOUND",
+              "ERR_OUTPUT_VIOLATION",
+              "ERR_RESPONSE_OVERSIZE",
+              "FRESH_CORRECTION_CONSENT_REQUIRED",
+              "GATEWAY_NOT_REGISTERED",
+              "HOSTED_CONSENT_REQUIRED",
+              "HUMAN_ACTION_REQUIRED",
+              "HUMAN_REQUIRED",
+              "IDEMPOTENCY_CONFLICT",
+              "INSUFFICIENT_FUNDS",
+              "INTERNAL",
+              "INVALID_CONFIGURATION",
+              "INVALID_CONTACT",
+              "INVALID_ENVELOPE",
+              "INVALID_KEY",
+              "INVALID_REFERENCE",
+              "INVALID_REQUEST",
+              "INVALID_SESSION",
+              "KEY_NOT_TRUSTED",
+              "MANIFEST_INVALID",
+              "METHOD_NOT_ALLOWED",
+              "NODE_KEY_REVOKED",
+              "NODE_UNAVAILABLE",
+              "NOTICE_PURPOSE_TRANSLATION_MISSING",
+              "NOTICE_TRANSLATION_MISSING",
+              "NOT_ELIGIBLE",
+              "NO_MATCH",
+              "NO_OFFERINGS",
+              "OAUTH_DPOP_REPLAY",
+              "OAUTH_INVALID_DPOP_PROOF",
+              "OAUTH_INVALID_TOKEN",
+              "OAUTH_REQUIRED",
+              "OAUTH_TOKEN_RATE_LIMIT",
+              "OFFERING_VERSION_CHANGED",
+              "ONE_PUBLISHER_PER_CALL",
+              "POLICY_DENIED",
+              "POLICY_DOWNGRADE_FORBIDDEN",
+              "PROGRAM_CATALOGUE_LIMIT",
+              "PROGRAM_INVALID",
+              "PROGRAM_RETIRED",
+              "PROGRAM_UNAVAILABLE_AT_PUBLISHER",
+              "PROVIDER_SELECTION_LOCKED",
+              "PROVIDER_SELECTION_UNKNOWN",
+              "PROVIDER_UNKNOWN",
+              "PUBLISHER_UNAVAILABLE",
+              "RECEIPT_NOT_FOUND",
+              "REGIME_FLOOR_VIOLATION",
+              "RELEASE_EVIDENCE_REQUIRED",
+              "REQUEST_PROOF_INVALID",
+              "REQUEST_REPLAY",
+              "REQUEST_TOO_LARGE",
+              "REQUIRED_OFFERING",
+              "RESEND_IDEMPOTENCY_CONFLICT",
+              "RESPONSE_ALREADY_CONSUMED",
+              "ROUTE_NOT_FOUND",
+              "SANDBOX_ORIGIN_MISMATCH",
+              "SESSION_NOT_FOUND",
+              "SETTINGS_CURRENCY_REQUIRED",
+              "SIGNED_NOTICE_REQUIRED",
+              "SINGLE_OFFERING_REQUIRED",
+              "SPEND_CAP_REACHED",
+              "SPONSOR_REQUIRED",
+              "SUBJECT_REF_UNKNOWN",
+              "TARGET_SUSPENDED",
+              "TICKET_INVALID",
+              "UNAUTHENTICATED",
+              "UNCERTAIN_DELIVERY",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "UPDATE_PENDING",
+              "UPSTREAM_INVALID",
+              "UPSTREAM_UNAVAILABLE",
+              "USAGE_RECEIPT_INVALID",
+              "VAULT_BUSY",
+              "VAULT_CONFIGURATION_INVALID",
+              "VAULT_RESPONSE_INVALID",
+              "VAULT_UNAVAILABLE",
+              "VOLUME_CAP_REACHED"
+            ]
+          },
+          "details": {},
+          "billing": {
+            "enum": [
+              "NOT_CAPTURED",
+              "UNKNOWN"
+            ]
+          },
+          "retry_hint": {
+            "type": "string"
+          }
+        }
+      }
+    ],
+    "$defs": {
+      "CaseOpened": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "case_handle": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "AWAITING_PROVIDER"
+            ]
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "selection": {
+            "$ref": "#/$defs/ProgramSelection"
+          }
+        },
+        "required": [
+          "case_id",
+          "case_handle",
+          "status",
+          "expires_at"
+        ]
+      },
+      "ProgramSelection": {
+        "type": "object",
+        "properties": {
+          "offering_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "optional_offering_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "program_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "offering_ids",
+          "optional_offering_ids",
+          "program_ids"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "request_consent": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "ok": {},
+      "data": {},
+      "error": {},
+      "details": {},
+      "billing": {},
+      "retry_hint": {}
+    },
+    "required": [
+      "ok",
+      "data",
+      "error",
+      "details",
+      "billing",
+      "retry_hint"
+    ],
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "data": {
+            "$ref": "#/$defs/AgentStatus"
+          },
+          "error": {
+            "type": "null"
+          },
+          "details": {
+            "type": "null"
+          },
+          "billing": {
+            "type": "null"
+          },
+          "retry_hint": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "data": {
+            "type": "null"
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "ACTOR_INVALID",
+              "AGENT_SPONSOR_INVALID",
+              "ANSWER_INVALID",
+              "AUTHORIZATION_INVALID",
+              "BASELINE_VIOLATION",
+              "BUDGET_EXHAUSTED",
+              "BUDGET_PROOF_INVALID",
+              "CASE_EXPIRED",
+              "CASE_LIMIT",
+              "CASE_NOT_AUTHORISED",
+              "CASE_NOT_FOUND",
+              "CATALOGUE_UNAVAILABLE",
+              "CLAIM_UNAVAILABLE",
+              "CONSENT_ALREADY_USED",
+              "CONSENT_BUSY",
+              "CONSENT_CODE_INVALID",
+              "CONSENT_CONFLICT",
+              "CONSENT_CONTACT_MISMATCH",
+              "CONSENT_DELIVERY_INVALID",
+              "CONSENT_DELIVERY_NOT_CONFIGURED",
+              "CONSENT_EXPIRED",
+              "CONSENT_HOLDER_MISMATCH",
+              "CONSENT_INVALID",
+              "CONSENT_LOCKED",
+              "CONSENT_RATE_LIMIT",
+              "CONSENT_REQUIRED",
+              "CONSENT_RESEND_CONFLICT",
+              "CONSENT_RESEND_PENDING",
+              "CONSENT_RESEND_TOO_SOON",
+              "CONSENT_RESPONSE_KEY_REQUIRED",
+              "CONSENT_REUSED",
+              "CONSENT_SCOPE_LOCKED",
+              "CONSENT_SCOPE_MISMATCH",
+              "CONSENT_SEND_LIMIT",
+              "CONSENT_SESSION_CAP_REACHED",
+              "CONSENT_SESSION_CLOSED",
+              "CONSENT_WITHDRAWN",
+              "CONSUMER_NOT_FOUND",
+              "CORRECTION_IN_PROGRESS",
+              "CORRECTION_REFERENCE_INVALID",
+              "CORRECTION_SCOPE_MISMATCH",
+              "CORRECTION_SUBJECT_MISMATCH",
+              "COUNTRY_NOT_ACTIVE",
+              "CURRENCY_MISMATCH",
+              "DELIVERY_CAP_REACHED",
+              "DELIVERY_NOT_CONFIGURED",
+              "DELIVERY_PROOF_INVALID",
+              "DELIVERY_UNAVAILABLE",
+              "DEMAND_ATTEMPT_CONFLICT",
+              "DEMAND_PLAN_UNKNOWN",
+              "DEMAND_PROOF_INVALID",
+              "DISPUTE_NOT_AWAITING_CONSENT",
+              "DISPUTE_NOT_FOUND",
+              "DUAL_CONTROL_REQUIRED",
+              "EMAIL_FALLBACK_NOT_READY",
+              "EMAIL_REFERENCE_NOT_FOUND",
+              "ERR_OUTPUT_VIOLATION",
+              "ERR_RESPONSE_OVERSIZE",
+              "FRESH_CORRECTION_CONSENT_REQUIRED",
+              "GATEWAY_NOT_REGISTERED",
+              "HOSTED_CONSENT_REQUIRED",
+              "HUMAN_ACTION_REQUIRED",
+              "HUMAN_REQUIRED",
+              "IDEMPOTENCY_CONFLICT",
+              "INSUFFICIENT_FUNDS",
+              "INTERNAL",
+              "INVALID_CONFIGURATION",
+              "INVALID_CONTACT",
+              "INVALID_ENVELOPE",
+              "INVALID_KEY",
+              "INVALID_REFERENCE",
+              "INVALID_REQUEST",
+              "INVALID_SESSION",
+              "KEY_NOT_TRUSTED",
+              "MANIFEST_INVALID",
+              "METHOD_NOT_ALLOWED",
+              "NODE_KEY_REVOKED",
+              "NODE_UNAVAILABLE",
+              "NOTICE_PURPOSE_TRANSLATION_MISSING",
+              "NOTICE_TRANSLATION_MISSING",
+              "NOT_ELIGIBLE",
+              "NO_MATCH",
+              "NO_OFFERINGS",
+              "OAUTH_DPOP_REPLAY",
+              "OAUTH_INVALID_DPOP_PROOF",
+              "OAUTH_INVALID_TOKEN",
+              "OAUTH_REQUIRED",
+              "OAUTH_TOKEN_RATE_LIMIT",
+              "OFFERING_VERSION_CHANGED",
+              "ONE_PUBLISHER_PER_CALL",
+              "POLICY_DENIED",
+              "POLICY_DOWNGRADE_FORBIDDEN",
+              "PROGRAM_CATALOGUE_LIMIT",
+              "PROGRAM_INVALID",
+              "PROGRAM_RETIRED",
+              "PROGRAM_UNAVAILABLE_AT_PUBLISHER",
+              "PROVIDER_SELECTION_LOCKED",
+              "PROVIDER_SELECTION_UNKNOWN",
+              "PROVIDER_UNKNOWN",
+              "PUBLISHER_UNAVAILABLE",
+              "RECEIPT_NOT_FOUND",
+              "REGIME_FLOOR_VIOLATION",
+              "RELEASE_EVIDENCE_REQUIRED",
+              "REQUEST_PROOF_INVALID",
+              "REQUEST_REPLAY",
+              "REQUEST_TOO_LARGE",
+              "REQUIRED_OFFERING",
+              "RESEND_IDEMPOTENCY_CONFLICT",
+              "RESPONSE_ALREADY_CONSUMED",
+              "ROUTE_NOT_FOUND",
+              "SANDBOX_ORIGIN_MISMATCH",
+              "SESSION_NOT_FOUND",
+              "SETTINGS_CURRENCY_REQUIRED",
+              "SIGNED_NOTICE_REQUIRED",
+              "SINGLE_OFFERING_REQUIRED",
+              "SPEND_CAP_REACHED",
+              "SPONSOR_REQUIRED",
+              "SUBJECT_REF_UNKNOWN",
+              "TARGET_SUSPENDED",
+              "TICKET_INVALID",
+              "UNAUTHENTICATED",
+              "UNCERTAIN_DELIVERY",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "UPDATE_PENDING",
+              "UPSTREAM_INVALID",
+              "UPSTREAM_UNAVAILABLE",
+              "USAGE_RECEIPT_INVALID",
+              "VAULT_BUSY",
+              "VAULT_CONFIGURATION_INVALID",
+              "VAULT_RESPONSE_INVALID",
+              "VAULT_UNAVAILABLE",
+              "VOLUME_CAP_REACHED"
+            ]
+          },
+          "details": {},
+          "billing": {
+            "enum": [
+              "NOT_CAPTURED",
+              "UNKNOWN"
+            ]
+          },
+          "retry_hint": {
+            "type": "string"
+          }
+        }
+      }
+    ],
+    "$defs": {
+      "AgentStatus": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "status": {
+            "type": "string"
+          },
+          "authorization_id": {
+            "type": "string"
+          },
+          "delivery": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Delivery"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_hint": {
+            "const": "\u2022\u2022\u2022\u2022"
+          }
+        },
+        "required": [
+          "case_id",
+          "status",
+          "session_id",
+          "contact_hint"
+        ]
+      },
+      "Delivery": {
+        "type": "object",
+        "properties": {
+          "medium": {
+            "type": "string",
+            "enum": [
+              "PHONE",
+              "EMAIL"
+            ]
+          },
+          "sends_remaining": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "email_fallback_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "resend_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "medium",
+          "sends_remaining"
+        ]
+      }
+    }
+  },
+  "verify_claim": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "ok": {},
+      "data": {},
+      "error": {},
+      "details": {},
+      "billing": {},
+      "retry_hint": {}
+    },
+    "required": [
+      "ok",
+      "data",
+      "error",
+      "details",
+      "billing",
+      "retry_hint"
+    ],
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "data": {
+            "$ref": "#/$defs/Verification"
+          },
+          "error": {
+            "type": "null"
+          },
+          "details": {
+            "type": "null"
+          },
+          "billing": {
+            "type": "null"
+          },
+          "retry_hint": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "data": {
+            "type": "null"
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "ACTOR_INVALID",
+              "AGENT_SPONSOR_INVALID",
+              "ANSWER_INVALID",
+              "AUTHORIZATION_INVALID",
+              "BASELINE_VIOLATION",
+              "BUDGET_EXHAUSTED",
+              "BUDGET_PROOF_INVALID",
+              "CASE_EXPIRED",
+              "CASE_LIMIT",
+              "CASE_NOT_AUTHORISED",
+              "CASE_NOT_FOUND",
+              "CATALOGUE_UNAVAILABLE",
+              "CLAIM_UNAVAILABLE",
+              "CONSENT_ALREADY_USED",
+              "CONSENT_BUSY",
+              "CONSENT_CODE_INVALID",
+              "CONSENT_CONFLICT",
+              "CONSENT_CONTACT_MISMATCH",
+              "CONSENT_DELIVERY_INVALID",
+              "CONSENT_DELIVERY_NOT_CONFIGURED",
+              "CONSENT_EXPIRED",
+              "CONSENT_HOLDER_MISMATCH",
+              "CONSENT_INVALID",
+              "CONSENT_LOCKED",
+              "CONSENT_RATE_LIMIT",
+              "CONSENT_REQUIRED",
+              "CONSENT_RESEND_CONFLICT",
+              "CONSENT_RESEND_PENDING",
+              "CONSENT_RESEND_TOO_SOON",
+              "CONSENT_RESPONSE_KEY_REQUIRED",
+              "CONSENT_REUSED",
+              "CONSENT_SCOPE_LOCKED",
+              "CONSENT_SCOPE_MISMATCH",
+              "CONSENT_SEND_LIMIT",
+              "CONSENT_SESSION_CAP_REACHED",
+              "CONSENT_SESSION_CLOSED",
+              "CONSENT_WITHDRAWN",
+              "CONSUMER_NOT_FOUND",
+              "CORRECTION_IN_PROGRESS",
+              "CORRECTION_REFERENCE_INVALID",
+              "CORRECTION_SCOPE_MISMATCH",
+              "CORRECTION_SUBJECT_MISMATCH",
+              "COUNTRY_NOT_ACTIVE",
+              "CURRENCY_MISMATCH",
+              "DELIVERY_CAP_REACHED",
+              "DELIVERY_NOT_CONFIGURED",
+              "DELIVERY_PROOF_INVALID",
+              "DELIVERY_UNAVAILABLE",
+              "DEMAND_ATTEMPT_CONFLICT",
+              "DEMAND_PLAN_UNKNOWN",
+              "DEMAND_PROOF_INVALID",
+              "DISPUTE_NOT_AWAITING_CONSENT",
+              "DISPUTE_NOT_FOUND",
+              "DUAL_CONTROL_REQUIRED",
+              "EMAIL_FALLBACK_NOT_READY",
+              "EMAIL_REFERENCE_NOT_FOUND",
+              "ERR_OUTPUT_VIOLATION",
+              "ERR_RESPONSE_OVERSIZE",
+              "FRESH_CORRECTION_CONSENT_REQUIRED",
+              "GATEWAY_NOT_REGISTERED",
+              "HOSTED_CONSENT_REQUIRED",
+              "HUMAN_ACTION_REQUIRED",
+              "HUMAN_REQUIRED",
+              "IDEMPOTENCY_CONFLICT",
+              "INSUFFICIENT_FUNDS",
+              "INTERNAL",
+              "INVALID_CONFIGURATION",
+              "INVALID_CONTACT",
+              "INVALID_ENVELOPE",
+              "INVALID_KEY",
+              "INVALID_REFERENCE",
+              "INVALID_REQUEST",
+              "INVALID_SESSION",
+              "KEY_NOT_TRUSTED",
+              "MANIFEST_INVALID",
+              "METHOD_NOT_ALLOWED",
+              "NODE_KEY_REVOKED",
+              "NODE_UNAVAILABLE",
+              "NOTICE_PURPOSE_TRANSLATION_MISSING",
+              "NOTICE_TRANSLATION_MISSING",
+              "NOT_ELIGIBLE",
+              "NO_MATCH",
+              "NO_OFFERINGS",
+              "OAUTH_DPOP_REPLAY",
+              "OAUTH_INVALID_DPOP_PROOF",
+              "OAUTH_INVALID_TOKEN",
+              "OAUTH_REQUIRED",
+              "OAUTH_TOKEN_RATE_LIMIT",
+              "OFFERING_VERSION_CHANGED",
+              "ONE_PUBLISHER_PER_CALL",
+              "POLICY_DENIED",
+              "POLICY_DOWNGRADE_FORBIDDEN",
+              "PROGRAM_CATALOGUE_LIMIT",
+              "PROGRAM_INVALID",
+              "PROGRAM_RETIRED",
+              "PROGRAM_UNAVAILABLE_AT_PUBLISHER",
+              "PROVIDER_SELECTION_LOCKED",
+              "PROVIDER_SELECTION_UNKNOWN",
+              "PROVIDER_UNKNOWN",
+              "PUBLISHER_UNAVAILABLE",
+              "RECEIPT_NOT_FOUND",
+              "REGIME_FLOOR_VIOLATION",
+              "RELEASE_EVIDENCE_REQUIRED",
+              "REQUEST_PROOF_INVALID",
+              "REQUEST_REPLAY",
+              "REQUEST_TOO_LARGE",
+              "REQUIRED_OFFERING",
+              "RESEND_IDEMPOTENCY_CONFLICT",
+              "RESPONSE_ALREADY_CONSUMED",
+              "ROUTE_NOT_FOUND",
+              "SANDBOX_ORIGIN_MISMATCH",
+              "SESSION_NOT_FOUND",
+              "SETTINGS_CURRENCY_REQUIRED",
+              "SIGNED_NOTICE_REQUIRED",
+              "SINGLE_OFFERING_REQUIRED",
+              "SPEND_CAP_REACHED",
+              "SPONSOR_REQUIRED",
+              "SUBJECT_REF_UNKNOWN",
+              "TARGET_SUSPENDED",
+              "TICKET_INVALID",
+              "UNAUTHENTICATED",
+              "UNCERTAIN_DELIVERY",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "UPDATE_PENDING",
+              "UPSTREAM_INVALID",
+              "UPSTREAM_UNAVAILABLE",
+              "USAGE_RECEIPT_INVALID",
+              "VAULT_BUSY",
+              "VAULT_CONFIGURATION_INVALID",
+              "VAULT_RESPONSE_INVALID",
+              "VAULT_UNAVAILABLE",
+              "VOLUME_CAP_REACHED"
+            ]
+          },
+          "details": {},
+          "billing": {
+            "enum": [
+              "NOT_CAPTURED",
+              "UNKNOWN"
+            ]
+          },
+          "retry_hint": {
+            "type": "string"
+          }
+        }
+      }
+    ],
+    "$defs": {
+      "Verification": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "publisher_id": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/VerificationItem"
+            }
+          },
+          "charged_minor": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 3000000000
+          },
+          "unavailable_items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "case_id",
+          "publisher_id",
+          "items",
+          "charged_minor"
+        ]
+      },
+      "VerificationItem": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/AnsweredItem"
+          },
+          {
+            "$ref": "#/$defs/UnavailableItem"
+          }
+        ]
+      },
+      "AnsweredItem": {
+        "type": "object",
+        "properties": {
+          "offering_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ANSWERED"
+            ]
+          },
+          "outputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "receipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offering_id",
+          "status",
+          "outputs",
+          "receipt_id",
+          "receipt"
+        ]
+      },
+      "UnavailableItem": {
+        "type": "object",
+        "properties": {
+          "offering_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UNAVAILABLE"
+            ]
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offering_id",
+          "status",
+          "error"
+        ]
+      }
+    }
+  },
+  "verify_program": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "ok": {},
+      "data": {},
+      "error": {},
+      "details": {},
+      "billing": {},
+      "retry_hint": {}
+    },
+    "required": [
+      "ok",
+      "data",
+      "error",
+      "details",
+      "billing",
+      "retry_hint"
+    ],
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "data": {
+            "$ref": "#/$defs/Verification"
+          },
+          "error": {
+            "type": "null"
+          },
+          "details": {
+            "type": "null"
+          },
+          "billing": {
+            "type": "null"
+          },
+          "retry_hint": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "data": {
+            "type": "null"
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "ACTOR_INVALID",
+              "AGENT_SPONSOR_INVALID",
+              "ANSWER_INVALID",
+              "AUTHORIZATION_INVALID",
+              "BASELINE_VIOLATION",
+              "BUDGET_EXHAUSTED",
+              "BUDGET_PROOF_INVALID",
+              "CASE_EXPIRED",
+              "CASE_LIMIT",
+              "CASE_NOT_AUTHORISED",
+              "CASE_NOT_FOUND",
+              "CATALOGUE_UNAVAILABLE",
+              "CLAIM_UNAVAILABLE",
+              "CONSENT_ALREADY_USED",
+              "CONSENT_BUSY",
+              "CONSENT_CODE_INVALID",
+              "CONSENT_CONFLICT",
+              "CONSENT_CONTACT_MISMATCH",
+              "CONSENT_DELIVERY_INVALID",
+              "CONSENT_DELIVERY_NOT_CONFIGURED",
+              "CONSENT_EXPIRED",
+              "CONSENT_HOLDER_MISMATCH",
+              "CONSENT_INVALID",
+              "CONSENT_LOCKED",
+              "CONSENT_RATE_LIMIT",
+              "CONSENT_REQUIRED",
+              "CONSENT_RESEND_CONFLICT",
+              "CONSENT_RESEND_PENDING",
+              "CONSENT_RESEND_TOO_SOON",
+              "CONSENT_RESPONSE_KEY_REQUIRED",
+              "CONSENT_REUSED",
+              "CONSENT_SCOPE_LOCKED",
+              "CONSENT_SCOPE_MISMATCH",
+              "CONSENT_SEND_LIMIT",
+              "CONSENT_SESSION_CAP_REACHED",
+              "CONSENT_SESSION_CLOSED",
+              "CONSENT_WITHDRAWN",
+              "CONSUMER_NOT_FOUND",
+              "CORRECTION_IN_PROGRESS",
+              "CORRECTION_REFERENCE_INVALID",
+              "CORRECTION_SCOPE_MISMATCH",
+              "CORRECTION_SUBJECT_MISMATCH",
+              "COUNTRY_NOT_ACTIVE",
+              "CURRENCY_MISMATCH",
+              "DELIVERY_CAP_REACHED",
+              "DELIVERY_NOT_CONFIGURED",
+              "DELIVERY_PROOF_INVALID",
+              "DELIVERY_UNAVAILABLE",
+              "DEMAND_ATTEMPT_CONFLICT",
+              "DEMAND_PLAN_UNKNOWN",
+              "DEMAND_PROOF_INVALID",
+              "DISPUTE_NOT_AWAITING_CONSENT",
+              "DISPUTE_NOT_FOUND",
+              "DUAL_CONTROL_REQUIRED",
+              "EMAIL_FALLBACK_NOT_READY",
+              "EMAIL_REFERENCE_NOT_FOUND",
+              "ERR_OUTPUT_VIOLATION",
+              "ERR_RESPONSE_OVERSIZE",
+              "FRESH_CORRECTION_CONSENT_REQUIRED",
+              "GATEWAY_NOT_REGISTERED",
+              "HOSTED_CONSENT_REQUIRED",
+              "HUMAN_ACTION_REQUIRED",
+              "HUMAN_REQUIRED",
+              "IDEMPOTENCY_CONFLICT",
+              "INSUFFICIENT_FUNDS",
+              "INTERNAL",
+              "INVALID_CONFIGURATION",
+              "INVALID_CONTACT",
+              "INVALID_ENVELOPE",
+              "INVALID_KEY",
+              "INVALID_REFERENCE",
+              "INVALID_REQUEST",
+              "INVALID_SESSION",
+              "KEY_NOT_TRUSTED",
+              "MANIFEST_INVALID",
+              "METHOD_NOT_ALLOWED",
+              "NODE_KEY_REVOKED",
+              "NODE_UNAVAILABLE",
+              "NOTICE_PURPOSE_TRANSLATION_MISSING",
+              "NOTICE_TRANSLATION_MISSING",
+              "NOT_ELIGIBLE",
+              "NO_MATCH",
+              "NO_OFFERINGS",
+              "OAUTH_DPOP_REPLAY",
+              "OAUTH_INVALID_DPOP_PROOF",
+              "OAUTH_INVALID_TOKEN",
+              "OAUTH_REQUIRED",
+              "OAUTH_TOKEN_RATE_LIMIT",
+              "OFFERING_VERSION_CHANGED",
+              "ONE_PUBLISHER_PER_CALL",
+              "POLICY_DENIED",
+              "POLICY_DOWNGRADE_FORBIDDEN",
+              "PROGRAM_CATALOGUE_LIMIT",
+              "PROGRAM_INVALID",
+              "PROGRAM_RETIRED",
+              "PROGRAM_UNAVAILABLE_AT_PUBLISHER",
+              "PROVIDER_SELECTION_LOCKED",
+              "PROVIDER_SELECTION_UNKNOWN",
+              "PROVIDER_UNKNOWN",
+              "PUBLISHER_UNAVAILABLE",
+              "RECEIPT_NOT_FOUND",
+              "REGIME_FLOOR_VIOLATION",
+              "RELEASE_EVIDENCE_REQUIRED",
+              "REQUEST_PROOF_INVALID",
+              "REQUEST_REPLAY",
+              "REQUEST_TOO_LARGE",
+              "REQUIRED_OFFERING",
+              "RESEND_IDEMPOTENCY_CONFLICT",
+              "RESPONSE_ALREADY_CONSUMED",
+              "ROUTE_NOT_FOUND",
+              "SANDBOX_ORIGIN_MISMATCH",
+              "SESSION_NOT_FOUND",
+              "SETTINGS_CURRENCY_REQUIRED",
+              "SIGNED_NOTICE_REQUIRED",
+              "SINGLE_OFFERING_REQUIRED",
+              "SPEND_CAP_REACHED",
+              "SPONSOR_REQUIRED",
+              "SUBJECT_REF_UNKNOWN",
+              "TARGET_SUSPENDED",
+              "TICKET_INVALID",
+              "UNAUTHENTICATED",
+              "UNCERTAIN_DELIVERY",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "UPDATE_PENDING",
+              "UPSTREAM_INVALID",
+              "UPSTREAM_UNAVAILABLE",
+              "USAGE_RECEIPT_INVALID",
+              "VAULT_BUSY",
+              "VAULT_CONFIGURATION_INVALID",
+              "VAULT_RESPONSE_INVALID",
+              "VAULT_UNAVAILABLE",
+              "VOLUME_CAP_REACHED"
+            ]
+          },
+          "details": {},
+          "billing": {
+            "enum": [
+              "NOT_CAPTURED",
+              "UNKNOWN"
+            ]
+          },
+          "retry_hint": {
+            "type": "string"
+          }
+        }
+      }
+    ],
+    "$defs": {
+      "Verification": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "publisher_id": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/VerificationItem"
+            }
+          },
+          "charged_minor": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 3000000000
+          },
+          "unavailable_items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "case_id",
+          "publisher_id",
+          "items",
+          "charged_minor"
+        ]
+      },
+      "VerificationItem": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/AnsweredItem"
+          },
+          {
+            "$ref": "#/$defs/UnavailableItem"
+          }
+        ]
+      },
+      "AnsweredItem": {
+        "type": "object",
+        "properties": {
+          "offering_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ANSWERED"
+            ]
+          },
+          "outputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "receipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offering_id",
+          "status",
+          "outputs",
+          "receipt_id",
+          "receipt"
+        ]
+      },
+      "UnavailableItem": {
+        "type": "object",
+        "properties": {
+          "offering_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UNAVAILABLE"
+            ]
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offering_id",
+          "status",
+          "error"
+        ]
+      }
+    }
+  }
+}

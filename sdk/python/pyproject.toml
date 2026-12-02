@@ -1,0 +1,13 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "opencheque-gateway-sdk"
+version = "0.1.0"
+description = "Generated Opencheque Gateway client with bounded HTTPS and typed billing errors"
+requires-python = ">=3.11"
+dependencies = ["httpx2==2.16.2", "attrs==26.1.0", "jsonschema==4.26.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["opencheque", "opencheque_gateway"]

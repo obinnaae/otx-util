@@ -1,0 +1,6 @@
+{
+  "command": "/opt/custodian/bin/kms-signer",
+  "args": [
+    "/run/custodian/signer-config.json"
+  ]
+}

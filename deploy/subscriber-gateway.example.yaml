@@ -1,0 +1,36 @@
+# Substitute the destination registry digest, external secret names and site-approved routes.
+profile: production
+secretStore:
+  create: false
+  name: consumer-secrets
+  provider: {}
+workloads:
+  subscriber-gateway:
+    image: registry.example/opencheque@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    port: 8443
+    command: ["/usr/local/bin/subscriber-gateway"]
+    args: ["/run/config/config.json"]
+    revision: "replace-with-reviewed-configuration-digest"
+    resources:
+      requests: {cpu: "100m", memory: "128Mi"}
+      limits: {cpu: "2", memory: "512Mi"}
+    readinessProbe:
+      tcpSocket: {port: 8443}
+    secretMounts:
+      - {name: gateway-configuration, mountPath: /run/config}
+      - {name: gateway-tls, mountPath: /run/tls}
+      - {name: gateway-material, mountPath: /run/material}
+      - {name: gateway-oauth, mountPath: /run/oauth}
+      - {name: gateway-vault, mountPath: /run/vault}
+    networkPolicy:
+      ingress:
+        - from:
+            - podSelector: {matchLabels: {app.kubernetes.io/name: consumer-backend}}
+          ports: [{protocol: TCP, port: 8443}]
+      egress:
+        - to:
+            - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}
+              podSelector: {matchLabels: {k8s-app: kube-dns}}
+          ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
+        # Add the approved Switchboard, Consent Service, IdP, publisher-domain
+        # verification, DNS and vault endpoints/ports for this installation.

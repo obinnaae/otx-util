@@ -1,0 +1,62 @@
+# Replace the image digest and provider reference names before deployment.
+profile: production
+secretStore:
+  create: false
+  name: publisher-secrets
+  provider: {}
+workloads:
+  publisher-node:
+    image: registry.example/opencheque@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    port: 8443
+    command: ["/usr/local/bin/publisher-node"]
+    args: ["/run/config/config.json"]
+    revision: "replace-with-reviewed-configuration-digest"
+    strategy: Recreate
+    persistence: {size: 2Gi, mountPath: /var/lib/opencheque}
+    resources:
+      requests: {cpu: "100m", memory: "128Mi"}
+      limits: {cpu: "2", memory: "512Mi"}
+    # Replace the namespace and role selectors with the custodian's approved routes.
+    networkPolicy:
+      ingress:
+        - from:
+            - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: replace-with-platform-namespace}}
+              podSelector: {matchLabels: {app.kubernetes.io/name: switchboard}}
+          ports: [{protocol: TCP, port: 8443}]
+      egress:
+        - to:
+            - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}
+              podSelector: {matchLabels: {k8s-app: kube-dns}}
+          ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
+        - to:
+            - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: replace-with-platform-namespace}}
+              podSelector: {matchLabels: {app.kubernetes.io/name: switchboard}}
+            - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: replace-with-consent-namespace}}
+              podSelector: {matchLabels: {app.kubernetes.io/name: consent-service}}
+          ports: [{protocol: TCP, port: 8443}]
+        - to:
+            - podSelector: {matchLabels: {app.kubernetes.io/name: source-postgres}}
+          ports: [{protocol: TCP, port: 5432}]
+    readinessProbe:
+      httpGet: {scheme: HTTPS, path: /healthz, port: 8443}
+      periodSeconds: 5
+    startupProbe:
+      tcpSocket: {port: 8443}
+      periodSeconds: 5
+      failureThreshold: 60
+    secretMounts:
+      - {name: publisher-configuration, mountPath: /run/config}
+      - {name: publisher-tls, mountPath: /run/tls}
+      - {name: publisher-material, mountPath: /run/material}
+      - {name: publisher-source-credentials, mountPath: /run/source-credentials}
+      # Private synthetic mapping and per-offering G3 fixtures, supplied by ESO.
+      - {name: publisher-canaries, mountPath: /run/canaries}
+    configMounts:
+      - {name: publisher-public, mountPath: /run/public}
+    # For licensed Oracle/Microsoft drivers, add the ConfigMap emitted by
+    # oc connect driver add at /run/odbc, then these settings:
+    # readOnlyVolumes:
+    #   - {claimName: publisher-licensed-driver, mountPath: /opt/opencheque/driver}
+    # env:
+    #   - {name: ODBCSYSINI, value: /run/odbc}
+    #   - {name: LD_LIBRARY_PATH, value: /opt/opencheque/driver}

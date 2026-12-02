@@ -1,0 +1,8 @@
+{
+  "driver": "rest",
+  "endpoint": "https://vault-adapter.consumer.example.invalid/v1/resolve",
+  "bearer_file": "/run/vault/bearer",
+  "ca_certificate": "/run/vault/ca.crt",
+  "timeout_ms": 3000,
+  "max_response_bytes": 16384
+}

@@ -1,0 +1,3350 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Opencheque Gateway",
+    "version": "1.0.0",
+    "description": "Consumer-operated HTTPS REST boundary. Gateway credentials and vault references stay on the consumer's application server. Gateway-to-Switchboard OAuth/DPoP, sealing, consent tokens and receipt verification remain inside the Gateway. Production remains locked pending release gates."
+  },
+  "servers": [
+    {
+      "url": "https://gateway.example.invalid",
+      "description": "Replace with the consumer's trusted HTTPS Gateway origin."
+    }
+  ],
+  "paths": {
+    "/v1/catalog/offerings": {
+      "get": {
+        "operationId": "list_offerings",
+        "summary": "List current offering metadata",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalogue"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/disputes/{id}/correction-case": {
+      "post": {
+        "operationId": "open_correction_case",
+        "summary": "Open a fresh human consent case for an authorised dispute using the original consumer vault reference",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseOpened"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenCase"
+              }
+            }
+          }
+        },
+        "description": "Human application credentials only. Agent credentials cannot use this operation. Hosted agent approval stays out of band; the human application may still decline an unused hosted case. The application server must authorise the human's ownership of the case."
+      }
+    },
+    "/v1/cases/{id}/provider-options": {
+      "post": {
+        "operationId": "get_provider_options",
+        "summary": "List provider choices for the human consent component",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderChoices"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderOptionsRequest"
+              }
+            }
+          }
+        },
+        "description": "Human application credentials only. Agent credentials cannot use this operation. Hosted agent approval stays out of band; the human application may still decline an unused hosted case. The application server must authorise the human's ownership of the case."
+      }
+    },
+    "/v1/cases/{id}/provider-choice": {
+      "post": {
+        "operationId": "select_provider",
+        "summary": "Commit the beneficiary's selection before consent delivery",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderSelected"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderChoice"
+              }
+            }
+          }
+        },
+        "description": "Human application credentials only. Agent credentials cannot use this operation. Hosted agent approval stays out of band; the human application may still decline an unused hosted case. The application server must authorise the human's ownership of the case."
+      }
+    },
+    "/v1/cases/{id}/provider-link": {
+      "get": {
+        "operationId": "get_provider_link",
+        "summary": "Retrieve the private human provider selection link",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderLink"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ],
+        "description": "Human application credentials only. Agent credentials cannot use this operation. Hosted agent approval stays out of band; the human application may still decline an unused hosted case. The application server must authorise the human's ownership of the case."
+      }
+    },
+    "/v1/cases": {
+      "post": {
+        "operationId": "open_case",
+        "summary": "Open a 30-minute case using a private vault reference",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseOpened"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenCase"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{id}/consent": {
+      "post": {
+        "operationId": "request_consent",
+        "summary": "Start consent for the selected scope",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectConsent"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{id}/consent-status": {
+      "get": {
+        "operationId": "get_consent_status",
+        "summary": "Read code-free consent status",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ]
+      }
+    },
+    "/v1/cases/{id}/consent-review": {
+      "get": {
+        "operationId": "review_consent",
+        "summary": "Read the human notice and masked contact",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentReview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ],
+        "description": "Human application credentials only. Agent credentials cannot use this operation. Hosted agent approval stays out of band; the human application may still decline an unused hosted case. The application server must authorise the human's ownership of the case."
+      }
+    },
+    "/v1/cases/{id}/contact": {
+      "post": {
+        "operationId": "select_contact",
+        "summary": "Choose a vault contact before consent starts",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactSelection"
+              }
+            }
+          }
+        },
+        "description": "Human application credentials only. Agent credentials cannot use this operation. Hosted agent approval stays out of band; the human application may still decline an unused hosted case. The application server must authorise the human's ownership of the case."
+      }
+    },
+    "/v1/cases/{id}/consent/verify": {
+      "post": {
+        "operationId": "approve_consent",
+        "summary": "Verify the beneficiary's code",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyCode"
+              }
+            }
+          }
+        },
+        "description": "Human application credentials only. Agent credentials cannot use this operation. Hosted agent approval stays out of band; the human application may still decline an unused hosted case. The application server must authorise the human's ownership of the case."
+      }
+    },
+    "/v1/cases/{id}/consent/email-fallback": {
+      "post": {
+        "operationId": "email_fallback",
+        "summary": "Request the uniform free email fallback",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailFallback"
+              }
+            }
+          }
+        },
+        "description": "Human application credentials only. Agent credentials cannot use this operation. Hosted agent approval stays out of band; the human application may still decline an unused hosted case. The application server must authorise the human's ownership of the case."
+      }
+    },
+    "/v1/cases/{id}/consent/resend": {
+      "post": {
+        "operationId": "resend_consent",
+        "summary": "Resend within the same session's three-send allowance",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyCase"
+              }
+            }
+          }
+        },
+        "description": "Human application credentials only. Agent credentials cannot use this operation. Hosted agent approval stays out of band; the human application may still decline an unused hosted case. The application server must authorise the human's ownership of the case."
+      }
+    },
+    "/v1/cases/{id}/decline": {
+      "post": {
+        "operationId": "decline_consent",
+        "summary": "Withdraw unused consent",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ],
+        "description": "Human application credentials only. Agent credentials cannot use this operation. Hosted agent approval stays out of band; the human application may still decline an unused hosted case. The application server must authorise the human's ownership of the case."
+      }
+    },
+    "/v1/cases/{id}/verify": {
+      "post": {
+        "operationId": "verify_case",
+        "summary": "Verify a case with exact idempotency",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verification"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyCase"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/verify/program": {
+      "post": {
+        "operationId": "verify_program",
+        "summary": "Verify a publisher batch; preserve partial results",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verification"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyReference"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/verify": {
+      "post": {
+        "operationId": "verify_single",
+        "summary": "Verify one selected offering",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verification"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyReference"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/receipts/{id}/evidence": {
+      "get": {
+        "operationId": "get_receipt_evidence",
+        "summary": "Export offline answer, node registration and release inclusion evidence",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptEvidence"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ]
+      }
+    },
+    "/v1/receipts/{id}": {
+      "get": {
+        "operationId": "get_receipt",
+        "summary": "Read a verified answer receipt",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnsweredItem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ]
+      }
+    },
+    "/v1/consent/start": {
+      "post": {
+        "operationId": "start_consent",
+        "summary": "Compatibility shortcut: open case and request all selected consent",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenCase"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/consent/{id}/verify": {
+      "post": {
+        "operationId": "approve_consent_compat",
+        "summary": "Compatibility code verification route",
+        "tags": [
+          "gateway"
+        ],
+        "security": [
+          {
+            "gatewayBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Stable Gateway error. No automatic retry; consult billing and retry_hint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "description": "Opaque case or receipt identifier; scoped to this Gateway and consumer."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyCode"
+              }
+            }
+          }
+        },
+        "description": "Human application credentials only. Agent credentials cannot use this operation. Hosted agent approval stays out of band; the human application may still decline an unused hosted case. The application server must authorise the human's ownership of the case.",
+        "deprecated": true
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "gatewayBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Consumer application or agent credential mounted in the Gateway; never embed it in a browser. Provider authentication and per-user case ownership are enforced by the consumer application backend."
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "details": {},
+          "billing": {
+            "type": "string",
+            "enum": [
+              "NOT_CAPTURED",
+              "UNKNOWN"
+            ]
+          },
+          "retry_hint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "billing",
+          "retry_hint"
+        ]
+      },
+      "OpenCase": {
+        "type": "object",
+        "properties": {
+          "subject_ref": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "publisher_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "offering_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "minItems": 0,
+            "maxItems": 3
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "optional_offering_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "default": []
+          },
+          "locale": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 16
+          },
+          "program_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "maxItems": 3,
+            "default": []
+          },
+          "hosted_consent": {
+            "type": "boolean",
+            "default": false,
+            "description": "Send a private Opencheque approval link to the registered contact. The application can poll case status."
+          }
+        },
+        "required": [
+          "subject_ref",
+          "purpose"
+        ],
+        "additionalProperties": false
+      },
+      "SelectConsent": {
+        "type": "object",
+        "properties": {
+          "deselected": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_:-]+$"
+            },
+            "default": []
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "VerifyCode": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$",
+            "minLength": 6,
+            "maxLength": 6
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "VerifyCase": {
+        "type": "object",
+        "properties": {
+          "idem": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$",
+            "description": "Keep this key unchanged for retries of the same operation."
+          }
+        },
+        "required": [
+          "idem"
+        ],
+        "additionalProperties": false
+      },
+      "VerifyReference": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "idem": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$",
+            "description": "Keep this key unchanged for retries of the same operation."
+          }
+        },
+        "required": [
+          "case_id",
+          "idem"
+        ],
+        "additionalProperties": false
+      },
+      "EmailFallback": {
+        "type": "object",
+        "properties": {
+          "idem": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$",
+            "description": "Keep this key unchanged for retries of the same operation."
+          },
+          "contact_ref": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          }
+        },
+        "required": [
+          "idem",
+          "contact_ref"
+        ],
+        "additionalProperties": false
+      },
+      "ContactSelection": {
+        "type": "object",
+        "properties": {
+          "contact_ref": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          }
+        },
+        "required": [
+          "contact_ref"
+        ],
+        "additionalProperties": false
+      },
+      "Delivery": {
+        "type": "object",
+        "properties": {
+          "medium": {
+            "type": "string",
+            "enum": [
+              "PHONE",
+              "EMAIL"
+            ]
+          },
+          "sends_remaining": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "email_fallback_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "resend_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "medium",
+          "sends_remaining"
+        ]
+      },
+      "CaseOpened": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "case_handle": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "AWAITING_PROVIDER"
+            ]
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/ProgramSelection"
+          }
+        },
+        "required": [
+          "case_id",
+          "case_handle",
+          "status",
+          "expires_at"
+        ]
+      },
+      "CaseStatus": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "status": {
+            "type": "string"
+          },
+          "authorization_id": {
+            "type": "string"
+          },
+          "delivery": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Delivery"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "case_id",
+          "status"
+        ]
+      },
+      "ConsentReview": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "status": {
+            "type": "string"
+          },
+          "publisher_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contact_kind": {
+            "type": "string",
+            "enum": [
+              "PHONE",
+              "EMAIL"
+            ]
+          },
+          "contact_hint": {
+            "type": "string"
+          },
+          "selected": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "optional": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "delivery": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Delivery"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lawful_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "case_id",
+          "status",
+          "publisher_id",
+          "purpose",
+          "locale",
+          "notice",
+          "contact_kind",
+          "contact_hint",
+          "selected",
+          "optional",
+          "delivery"
+        ]
+      },
+      "VerificationItem": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AnsweredItem"
+          },
+          {
+            "$ref": "#/components/schemas/UnavailableItem"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "status",
+          "mapping": {
+            "ANSWERED": "#/components/schemas/AnsweredItem",
+            "UNAVAILABLE": "#/components/schemas/UnavailableItem"
+          }
+        }
+      },
+      "AnsweredItem": {
+        "type": "object",
+        "properties": {
+          "offering_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ANSWERED"
+            ]
+          },
+          "outputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "receipt_id": {
+            "type": "string"
+          },
+          "receipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offering_id",
+          "status",
+          "outputs",
+          "receipt_id",
+          "receipt"
+        ]
+      },
+      "UnavailableItem": {
+        "type": "object",
+        "properties": {
+          "offering_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UNAVAILABLE"
+            ]
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offering_id",
+          "status",
+          "error"
+        ]
+      },
+      "Verification": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_:-]+$"
+          },
+          "publisher_id": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VerificationItem"
+            }
+          },
+          "charged_minor": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 3000000000
+          },
+          "unavailable_items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "case_id",
+          "publisher_id",
+          "items",
+          "charged_minor"
+        ]
+      },
+      "Offering": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "publisher_id": {
+            "type": "string"
+          },
+          "claim": {
+            "type": "string"
+          },
+          "price_minor": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "consent_required": {
+            "type": "boolean"
+          },
+          "consent_level": {
+            "type": "string"
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "purposes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "eligible_purposes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "availability": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "publisher_id",
+          "claim",
+          "price_minor",
+          "currency",
+          "consent_required",
+          "consent_level",
+          "media",
+          "purposes",
+          "eligible",
+          "eligible_purposes",
+          "availability"
+        ]
+      },
+      "ProgramItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "claim": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "claim",
+          "version",
+          "required"
+        ],
+        "additionalProperties": false
+      },
+      "Program": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramItem"
+            },
+            "minItems": 1,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "purpose",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "SignedProgram": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/Program"
+          },
+          "manifest": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "consumer_id": {
+            "type": "string"
+          },
+          "publisher_id": {
+            "type": "string"
+          },
+          "local_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document",
+          "manifest",
+          "environment"
+        ],
+        "additionalProperties": false
+      },
+      "ProgramSelection": {
+        "type": "object",
+        "properties": {
+          "offering_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "optional_offering_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "program_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "offering_ids",
+          "optional_offering_ids",
+          "program_ids"
+        ],
+        "additionalProperties": false
+      },
+      "Catalogue": {
+        "type": "object",
+        "properties": {
+          "environment": {
+            "type": "string"
+          },
+          "offerings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Offering"
+            }
+          },
+          "programs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignedProgram"
+            }
+          }
+        },
+        "required": [
+          "environment",
+          "offerings"
+        ]
+      },
+      "ReleaseEntry": {
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "previous_hash": {
+            "type": "string"
+          },
+          "registration_digest": {
+            "type": "string"
+          },
+          "release_manifest_digest": {
+            "type": "string"
+          },
+          "publisher_id": {
+            "type": "string"
+          },
+          "node_id": {
+            "type": "string"
+          },
+          "recorded_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "sequence",
+          "previous_hash",
+          "registration_digest",
+          "release_manifest_digest",
+          "publisher_id",
+          "node_id",
+          "recorded_at"
+        ],
+        "additionalProperties": false
+      },
+      "ReleaseInclusion": {
+        "type": "object",
+        "properties": {
+          "entry": {
+            "$ref": "#/components/schemas/ReleaseEntry"
+          },
+          "checkpoint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry",
+          "checkpoint"
+        ],
+        "additionalProperties": false
+      },
+      "ReceiptEvidence": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "registration": {
+            "type": "string"
+          },
+          "inclusion": {
+            "$ref": "#/components/schemas/ReleaseInclusion"
+          }
+        },
+        "required": [
+          "receipt",
+          "registration",
+          "inclusion"
+        ],
+        "additionalProperties": false
+      },
+      "ProviderLink": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "path",
+          "expires_at"
+        ],
+        "additionalProperties": false
+      },
+      "ProviderBrand": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "ProviderGroups": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderBrand"
+            }
+          },
+          "not_yet_available": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProviderBrand"
+            }
+          },
+          "not_listed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available",
+          "not_yet_available",
+          "not_listed"
+        ],
+        "additionalProperties": false
+      },
+      "ProviderOptionsRequest": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "ProviderChoices": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "providers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProviderGroups"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "program": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "providers",
+          "status",
+          "locale",
+          "program"
+        ],
+        "additionalProperties": false
+      },
+      "ProviderChoice": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "brand_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "country",
+          "brand_id"
+        ],
+        "additionalProperties": false
+      },
+      "ProviderSelected": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "x-error-contract": {
+    "ACTOR_INVALID": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "This actor cannot perform the requested human or agent operation.",
+      "reserved": false,
+      "retry_hint": "Use the authorised human flow; never expose a code or hosted capability to an agent.",
+      "status": [
+        403
+      ]
+    },
+    "AGENT_SPONSOR_INVALID": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "This actor cannot perform the requested human or agent operation.",
+      "reserved": false,
+      "retry_hint": "Use the authorised human flow; never expose a code or hosted capability to an agent.",
+      "status": [
+        403
+      ]
+    },
+    "ANSWER_INVALID": {
+      "billing": "UNKNOWN",
+      "meaning": "A transport, execution or integrity failure may follow an admitted verification.",
+      "reserved": false,
+      "retry_hint": "Reconcile wallet activity and retry only the original case and idempotency key. Do not assume no charge or create a replacement key.",
+      "status": [
+        400,
+        500,
+        502
+      ]
+    },
+    "AUTHORIZATION_INVALID": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The authorization is stale or does not match this case.",
+      "reserved": false,
+      "retry_hint": "Open a new request with the intended scope.",
+      "status": [
+        403
+      ]
+    },
+    "BASELINE_VIOLATION": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The request conflicts with published consent, purpose or regime policy.",
+      "reserved": false,
+      "retry_hint": "Correct the declared policy or selected offering; do not retry unchanged.",
+      "status": [
+        400,
+        403
+      ]
+    },
+    "BUDGET_EXHAUSTED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The publisher contact budget for this consumer and claim family has been reached.",
+      "reserved": false,
+      "retry_hint": "Wait for the rolling 24-hour window.",
+      "status": [
+        429
+      ]
+    },
+    "BUDGET_PROOF_INVALID": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The publisher could not establish its privacy budget proof.",
+      "reserved": false,
+      "retry_hint": "Ask the publisher to check its mounted budget key and node configuration.",
+      "status": [
+        502
+      ]
+    },
+    "CASE_EXPIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The case's 30-minute lifetime has elapsed.",
+      "reserved": false,
+      "retry_hint": "Create a fresh case with new consent; reconcile any previously submitted operation first.",
+      "status": [
+        410
+      ]
+    },
+    "CASE_LIMIT": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "A bounded admission or concurrency limit refused this request.",
+      "reserved": false,
+      "retry_hint": "Back off with jitter and retry later; keep the original operation key.",
+      "status": [
+        429
+      ]
+    },
+    "CASE_NOT_AUTHORISED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "This actor cannot perform the requested human or agent operation.",
+      "reserved": false,
+      "retry_hint": "Use the authorised human flow; never expose a code or hosted capability to an agent.",
+      "status": [
+        403
+      ]
+    },
+    "CASE_NOT_FOUND": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The requested vault reference or scoped resource is not available.",
+      "reserved": false,
+      "retry_hint": "Check the reference and ownership. Gateway case/receipt state is process-local in the current single-replica slice.",
+      "status": [
+        404
+      ]
+    },
+    "CATALOGUE_UNAVAILABLE": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "A dependency was unavailable before verification forwarding.",
+      "reserved": false,
+      "retry_hint": "Back off with jitter, check service health, and keep the original operation key.",
+      "status": [
+        503
+      ]
+    },
+    "CLAIM_UNAVAILABLE": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "An offering is unavailable before forwarding, or an item returned no billable answer.",
+      "reserved": false,
+      "retry_hint": "Refresh availability and retry later. An item failure requires fresh consent for a new verification; an exact retry returns the original result.",
+      "status": [
+        503
+      ]
+    },
+    "CONSENT_ALREADY_USED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Consent has already been bound to a verification attempt.",
+      "reserved": false,
+      "retry_hint": "Retrieve or retry the original verification with the original idempotency key; do not create a new key.",
+      "status": [
+        409
+      ]
+    },
+    "CONSENT_BUSY": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "A bounded admission or concurrency limit refused this request.",
+      "reserved": false,
+      "retry_hint": "Back off with jitter and retry later; keep the original operation key.",
+      "status": [
+        429
+      ]
+    },
+    "CONSENT_CODE_INVALID": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The supplied code was not accepted.",
+      "reserved": false,
+      "retry_hint": "Have the beneficiary check the latest message; do not automate guesses.",
+      "status": [
+        400
+      ]
+    },
+    "CONSENT_CONFLICT": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The registered consent binding conflicts with an existing grant.",
+      "reserved": false,
+      "retry_hint": "Stop and investigate the integration; do not alter the signed grant.",
+      "status": [
+        409
+      ]
+    },
+    "CONSENT_CONTACT_MISMATCH": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Consent is not valid for this contact, Gateway, purpose or selected scope; this reveals no publisher record state.",
+      "reserved": false,
+      "retry_hint": "Start a fresh case and obtain consent for exactly the requested scope.",
+      "status": [
+        400,
+        403
+      ]
+    },
+    "CONSENT_DELIVERY_INVALID": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Required deployment or provider configuration failed validation before forwarding.",
+      "reserved": false,
+      "retry_hint": "Correct configuration and service health; do not retry blindly.",
+      "status": [
+        500,
+        502,
+        503
+      ]
+    },
+    "CONSENT_DELIVERY_NOT_CONFIGURED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Required deployment or provider configuration failed validation before forwarding.",
+      "reserved": false,
+      "retry_hint": "Correct configuration and service health; do not retry blindly.",
+      "status": [
+        500,
+        502,
+        503
+      ]
+    },
+    "CONSENT_EXPIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The consent session or approval window is closed.",
+      "reserved": false,
+      "retry_hint": "Start a fresh case and obtain new consent.",
+      "status": [
+        410
+      ]
+    },
+    "CONSENT_HOLDER_MISMATCH": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Consent is not valid for this contact, Gateway, purpose or selected scope; this reveals no publisher record state.",
+      "reserved": false,
+      "retry_hint": "Start a fresh case and obtain consent for exactly the requested scope.",
+      "status": [
+        400,
+        403
+      ]
+    },
+    "CONSENT_INVALID": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Consent is not valid for this contact, Gateway, purpose or selected scope; this reveals no publisher record state.",
+      "reserved": false,
+      "retry_hint": "Start a fresh case and obtain consent for exactly the requested scope.",
+      "status": [
+        400,
+        403
+      ]
+    },
+    "CONSENT_LOCKED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The session has exhausted its attempt or send allowance.",
+      "reserved": false,
+      "retry_hint": "Stop automatic retries; a fresh beneficiary flow is required.",
+      "status": [
+        429
+      ]
+    },
+    "CONSENT_RATE_LIMIT": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "A consumer, contact, prefix or publisher delivery-abuse limit refused this request.",
+      "reserved": false,
+      "retry_hint": "Wait for the configured delivery period or contact the operator; do not vary contacts to bypass limits.",
+      "status": [
+        429
+      ]
+    },
+    "CONSENT_REQUIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The requested verification needs valid human consent.",
+      "reserved": false,
+      "retry_hint": "Complete the consent flow before verification.",
+      "status": [
+        403
+      ]
+    },
+    "CONSENT_RESEND_CONFLICT": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "An idempotency key was reused for a different operation or payload.",
+      "reserved": false,
+      "retry_hint": "Use the original request and key. Investigate the mismatch before creating another operation.",
+      "status": [
+        409
+      ]
+    },
+    "CONSENT_RESEND_PENDING": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "An earlier resend has an unresolved transport outcome.",
+      "reserved": false,
+      "retry_hint": "Retry that resend with its original idempotency key and identical input.",
+      "status": [
+        409
+      ]
+    },
+    "CONSENT_RESEND_TOO_SOON": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The session's resend cooldown has not elapsed.",
+      "reserved": false,
+      "retry_hint": "Wait at least 30 seconds from the previous send before retrying.",
+      "status": [
+        429
+      ]
+    },
+    "CONSENT_RESPONSE_KEY_REQUIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The request's identifiers, contact or offering selection violate the API contract.",
+      "reserved": false,
+      "retry_hint": "Correct the request before retrying.",
+      "status": [
+        400
+      ]
+    },
+    "CONSENT_REUSED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Consent has already been bound to a verification attempt.",
+      "reserved": false,
+      "retry_hint": "Retrieve or retry the original verification with the original idempotency key; do not create a new key.",
+      "status": [
+        409
+      ]
+    },
+    "CONSENT_SCOPE_LOCKED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The session's selected scope can no longer change.",
+      "reserved": false,
+      "retry_hint": "Complete the existing scope or start a fresh case with the beneficiary's agreement.",
+      "status": [
+        409
+      ]
+    },
+    "CONSENT_SCOPE_MISMATCH": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Consent is not valid for this contact, Gateway, purpose or selected scope; this reveals no publisher record state.",
+      "reserved": false,
+      "retry_hint": "Start a fresh case and obtain consent for exactly the requested scope.",
+      "status": [
+        400,
+        403
+      ]
+    },
+    "CONSENT_SEND_LIMIT": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The session has exhausted its attempt or send allowance.",
+      "reserved": false,
+      "retry_hint": "Stop automatic retries; a fresh beneficiary flow is required.",
+      "status": [
+        429
+      ]
+    },
+    "CONSENT_SESSION_CAP_REACHED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The authenticated client's new agent consent-session quota is exhausted.",
+      "reserved": false,
+      "retry_hint": "Wait until the next UTC day or ask finance to change the quota, then open a fresh case.",
+      "status": [
+        429
+      ]
+    },
+    "CONSENT_SESSION_CLOSED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The consent session or approval window is closed.",
+      "reserved": false,
+      "retry_hint": "Start a fresh case and obtain new consent.",
+      "status": [
+        410
+      ]
+    },
+    "CONSENT_WITHDRAWN": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The beneficiary has withdrawn unused consent.",
+      "reserved": false,
+      "retry_hint": "Do not retry automatically or seek a replacement consent without a new beneficiary-initiated request.",
+      "status": [
+        410
+      ]
+    },
+    "CONSUMER_NOT_FOUND": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Consumer enrollment, wallet currency or Gateway registration does not match the request.",
+      "reserved": false,
+      "retry_hint": "Correct enrollment or currency configuration before retrying.",
+      "status": [
+        403
+      ]
+    },
+    "CORRECTION_IN_PROGRESS": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Another correction attempt is pending.",
+      "reserved": false,
+      "retry_hint": "Check the original attempt before retrying.",
+      "status": [
+        409
+      ]
+    },
+    "CORRECTION_REFERENCE_INVALID": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The correction reference is invalid.",
+      "reserved": false,
+      "retry_hint": "Open a correction case and let the Gateway bind the verification.",
+      "status": [
+        400
+      ]
+    },
+    "CORRECTION_SCOPE_MISMATCH": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The correction does not match the disputed offering or purpose.",
+      "reserved": false,
+      "retry_hint": "Use the disputed receipt to select the original offering and purpose.",
+      "status": [
+        403
+      ]
+    },
+    "CORRECTION_SUBJECT_MISMATCH": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The correction subject could not be linked to the original consent.",
+      "reserved": false,
+      "retry_hint": "Check the consumer\u2019s private receipt-to-beneficiary record.",
+      "status": [
+        403
+      ]
+    },
+    "COUNTRY_NOT_ACTIVE": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The country is not active for new production consent sessions.",
+      "reserved": false,
+      "retry_hint": "Inspect country readiness and retry after the failed checks recover.",
+      "status": [
+        403
+      ]
+    },
+    "CURRENCY_MISMATCH": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Consumer enrollment, wallet currency or Gateway registration does not match the request.",
+      "reserved": false,
+      "retry_hint": "Correct enrollment or currency configuration before retrying.",
+      "status": [
+        403
+      ]
+    },
+    "DELIVERY_CAP_REACHED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "A consumer, contact, prefix or publisher delivery-abuse limit refused this request.",
+      "reserved": false,
+      "retry_hint": "Wait for the configured delivery period or contact the operator; do not vary contacts to bypass limits.",
+      "status": [
+        429
+      ]
+    },
+    "DELIVERY_NOT_CONFIGURED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The offering lacks required signed notice or delivery configuration.",
+      "reserved": false,
+      "retry_hint": "Ask the publisher/operator to complete publication configuration.",
+      "status": [
+        409
+      ]
+    },
+    "DELIVERY_PROOF_INVALID": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The signed consent or delivery request proof is invalid.",
+      "reserved": false,
+      "retry_hint": "Investigate the configured keys and request binding.",
+      "status": [
+        403
+      ]
+    },
+    "DELIVERY_UNAVAILABLE": {
+      "billing": "UNKNOWN",
+      "meaning": "Delivery could not be confirmed at the API boundary.",
+      "reserved": false,
+      "retry_hint": "Check consent status before another send; never infer delivery or create an automatic duplicate.",
+      "status": [
+        503
+      ]
+    },
+    "DEMAND_ATTEMPT_CONFLICT": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The selection attempt belongs to another contact or choice.",
+      "reserved": false,
+      "retry_hint": "Resume the original case with the original contact and choice.",
+      "status": [
+        409
+      ]
+    },
+    "DEMAND_PLAN_UNKNOWN": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The short-lived selection proof could not be found.",
+      "reserved": false,
+      "retry_hint": "Retry the same provider selection through the application.",
+      "status": [
+        404
+      ]
+    },
+    "DEMAND_PROOF_INVALID": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The selection proof is outside its authorised scope or lifetime.",
+      "reserved": false,
+      "retry_hint": "Request a fresh proof through the same human selection flow.",
+      "status": [
+        403
+      ]
+    },
+    "DISPUTE_NOT_AWAITING_CONSENT": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The dispute does not currently require a new consent.",
+      "reserved": false,
+      "retry_hint": "Refresh the dispute before opening a correction case.",
+      "status": [
+        409
+      ]
+    },
+    "DISPUTE_NOT_FOUND": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "This tenant has no dispute with that reference.",
+      "reserved": false,
+      "retry_hint": "Check the reference in the consumer\u2019s dispute console.",
+      "status": [
+        404
+      ]
+    },
+    "DUAL_CONTROL_REQUIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The requested check requires a lawful basis and two current designated approvers.",
+      "reserved": false,
+      "retry_hint": "Review the pending request in the consumer console.",
+      "status": [
+        403
+      ]
+    },
+    "EMAIL_FALLBACK_NOT_READY": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The uniform SMS-to-email fallback time has not arrived.",
+      "reserved": false,
+      "retry_hint": "Wait until delivery.email_fallback_at before requesting fallback.",
+      "status": [
+        409
+      ]
+    },
+    "EMAIL_REFERENCE_NOT_FOUND": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The requested vault reference or scoped resource is not available.",
+      "reserved": false,
+      "retry_hint": "Check the reference and ownership. Gateway case/receipt state is process-local in the current single-replica slice.",
+      "status": [
+        404
+      ]
+    },
+    "ERR_OUTPUT_VIOLATION": {
+      "billing": "UNKNOWN",
+      "meaning": "A transport, execution or integrity failure may follow an admitted verification.",
+      "reserved": false,
+      "retry_hint": "Reconcile wallet activity and retry only the original case and idempotency key. Do not assume no charge or create a replacement key.",
+      "status": [
+        400,
+        500,
+        502
+      ]
+    },
+    "ERR_RESPONSE_OVERSIZE": {
+      "billing": "UNKNOWN",
+      "meaning": "A transport, execution or integrity failure may follow an admitted verification.",
+      "reserved": false,
+      "retry_hint": "Reconcile wallet activity and retry only the original case and idempotency key. Do not assume no charge or create a replacement key.",
+      "status": [
+        400,
+        500,
+        502
+      ]
+    },
+    "FRESH_CORRECTION_CONSENT_REQUIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The correction needs a new, matching beneficiary approval.",
+      "reserved": false,
+      "retry_hint": "Use a fresh correction case from the consumer\u2019s dispute flow.",
+      "status": [
+        403
+      ]
+    },
+    "GATEWAY_NOT_REGISTERED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Consumer enrollment, wallet currency or Gateway registration does not match the request.",
+      "reserved": false,
+      "retry_hint": "Correct enrollment or currency configuration before retrying.",
+      "status": [
+        403
+      ]
+    },
+    "HOSTED_CONSENT_REQUIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "This actor cannot perform the requested human or agent operation.",
+      "reserved": false,
+      "retry_hint": "Use the authorised human flow; never expose a code or hosted capability to an agent.",
+      "status": [
+        403
+      ]
+    },
+    "HUMAN_ACTION_REQUIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "This actor cannot perform the requested human or agent operation.",
+      "reserved": false,
+      "retry_hint": "Use the authorised human flow; never expose a code or hosted capability to an agent.",
+      "status": [
+        403
+      ]
+    },
+    "HUMAN_REQUIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "This actor cannot perform the requested human or agent operation.",
+      "reserved": false,
+      "retry_hint": "Use the authorised human flow; never expose a code or hosted capability to an agent.",
+      "status": [
+        403
+      ]
+    },
+    "IDEMPOTENCY_CONFLICT": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "An idempotency key was reused for a different operation or payload.",
+      "reserved": false,
+      "retry_hint": "Use the original request and key. Investigate the mismatch before creating another operation.",
+      "status": [
+        409
+      ]
+    },
+    "INSUFFICIENT_FUNDS": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Available cash plus approved credit cannot cover the required reservation.",
+      "reserved": false,
+      "retry_hint": "Fund the wallet, then retry the exact verification idempotency key. For a refused consent start, open a fresh case.",
+      "status": [
+        402
+      ]
+    },
+    "INTERNAL": {
+      "billing": "UNKNOWN",
+      "meaning": "A transport, execution or integrity failure may follow an admitted verification.",
+      "reserved": false,
+      "retry_hint": "Reconcile wallet activity and retry only the original case and idempotency key. Do not assume no charge or create a replacement key.",
+      "status": [
+        400,
+        500,
+        502
+      ]
+    },
+    "INVALID_CONFIGURATION": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Required deployment or provider configuration failed validation before forwarding.",
+      "reserved": false,
+      "retry_hint": "Correct configuration and service health; do not retry blindly.",
+      "status": [
+        500,
+        502,
+        503
+      ]
+    },
+    "INVALID_CONTACT": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The request's identifiers, contact or offering selection violate the API contract.",
+      "reserved": false,
+      "retry_hint": "Correct the request before retrying.",
+      "status": [
+        400
+      ]
+    },
+    "INVALID_ENVELOPE": {
+      "billing": "UNKNOWN",
+      "meaning": "A transport, execution or integrity failure may follow an admitted verification.",
+      "reserved": false,
+      "retry_hint": "Reconcile wallet activity and retry only the original case and idempotency key. Do not assume no charge or create a replacement key.",
+      "status": [
+        400,
+        500,
+        502
+      ]
+    },
+    "INVALID_KEY": {
+      "billing": "UNKNOWN",
+      "meaning": "A signature, key, manifest or ticket failed validation.",
+      "reserved": false,
+      "retry_hint": "Stop and investigate trust/configuration. Reconcile the original operation if it was already submitted.",
+      "status": [
+        400,
+        403,
+        502
+      ]
+    },
+    "INVALID_REFERENCE": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The request's identifiers, contact or offering selection violate the API contract.",
+      "reserved": false,
+      "retry_hint": "Correct the request before retrying.",
+      "status": [
+        400
+      ]
+    },
+    "INVALID_REQUEST": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The JSON body is malformed, has unknown fields or does not match the operation schema.",
+      "reserved": false,
+      "retry_hint": "Correct the JSON to match the Gateway OpenAPI schema.",
+      "status": [
+        400,
+        422
+      ]
+    },
+    "INVALID_SESSION": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The request's identifiers, contact or offering selection violate the API contract.",
+      "reserved": false,
+      "retry_hint": "Correct the request before retrying.",
+      "status": [
+        400
+      ]
+    },
+    "KEY_NOT_TRUSTED": {
+      "billing": "UNKNOWN",
+      "meaning": "A signature, key, manifest or ticket failed validation.",
+      "reserved": false,
+      "retry_hint": "Stop and investigate trust/configuration. Reconcile the original operation if it was already submitted.",
+      "status": [
+        400,
+        403,
+        502
+      ]
+    },
+    "MANIFEST_INVALID": {
+      "billing": "UNKNOWN",
+      "meaning": "A signature, key, manifest or ticket failed validation.",
+      "reserved": false,
+      "retry_hint": "Stop and investigate trust/configuration. Reconcile the original operation if it was already submitted.",
+      "status": [
+        400,
+        403,
+        502
+      ]
+    },
+    "METHOD_NOT_ALLOWED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The route does not support this HTTP method.",
+      "reserved": false,
+      "retry_hint": "Use the method documented in OpenAPI.",
+      "status": [
+        405
+      ]
+    },
+    "NODE_KEY_REVOKED": {
+      "billing": "UNKNOWN",
+      "meaning": "A signature, key, manifest or ticket failed validation.",
+      "reserved": false,
+      "retry_hint": "Stop and investigate trust/configuration. Reconcile the original operation if it was already submitted.",
+      "status": [
+        400,
+        403,
+        502
+      ]
+    },
+    "NODE_UNAVAILABLE": {
+      "billing": "UNKNOWN",
+      "meaning": "A transport, execution or integrity failure may follow an admitted verification.",
+      "reserved": false,
+      "retry_hint": "Reconcile wallet activity and retry only the original case and idempotency key. Do not assume no charge or create a replacement key.",
+      "status": [
+        400,
+        500,
+        502
+      ]
+    },
+    "NOTICE_PURPOSE_TRANSLATION_MISSING": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The offering lacks required signed notice or delivery configuration.",
+      "reserved": false,
+      "retry_hint": "Ask the publisher/operator to complete publication configuration.",
+      "status": [
+        409
+      ]
+    },
+    "NOTICE_TRANSLATION_MISSING": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The offering lacks required signed notice or delivery configuration.",
+      "reserved": false,
+      "retry_hint": "Ask the publisher/operator to complete publication configuration.",
+      "status": [
+        409
+      ]
+    },
+    "NOT_ELIGIBLE": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The consumer is not currently eligible for this production offering; no new verification was forwarded.",
+      "reserved": false,
+      "retry_hint": "Resolve the current eligibility reasons before starting a new verification.",
+      "status": [
+        403
+      ]
+    },
+    "NO_MATCH": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Reserved item-level failure with no answer receipt; ordinary negative claim outputs are valid, billable answers.",
+      "reserved": false,
+      "retry_hint": "Treat the item as unavailable; never infer that a person lacks a publisher record.",
+      "status": [
+        200
+      ]
+    },
+    "NO_OFFERINGS": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The request's identifiers, contact or offering selection violate the API contract.",
+      "reserved": false,
+      "retry_hint": "Correct the request before retrying.",
+      "status": [
+        400
+      ]
+    },
+    "OAUTH_DPOP_REPLAY": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The app credential or Gateway OAuth/DPoP proof is invalid, expired, revoked or replayed.",
+      "reserved": false,
+      "retry_hint": "Refresh credentials/proofs through the configured provider. Never reuse a DPoP proof.",
+      "status": [
+        401
+      ]
+    },
+    "OAUTH_INVALID_DPOP_PROOF": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The app credential or Gateway OAuth/DPoP proof is invalid, expired, revoked or replayed.",
+      "reserved": false,
+      "retry_hint": "Refresh credentials/proofs through the configured provider. Never reuse a DPoP proof.",
+      "status": [
+        401
+      ]
+    },
+    "OAUTH_INVALID_TOKEN": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The app credential or Gateway OAuth/DPoP proof is invalid, expired, revoked or replayed.",
+      "reserved": false,
+      "retry_hint": "Refresh credentials/proofs through the configured provider. Never reuse a DPoP proof.",
+      "status": [
+        401
+      ]
+    },
+    "OAUTH_REQUIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Required deployment or provider configuration failed validation before forwarding.",
+      "reserved": false,
+      "retry_hint": "Correct configuration and service health; do not retry blindly.",
+      "status": [
+        500,
+        502,
+        503
+      ]
+    },
+    "OAUTH_TOKEN_RATE_LIMIT": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "A bounded admission or concurrency limit refused this request.",
+      "reserved": false,
+      "retry_hint": "Back off with jitter and retry later; keep the original operation key.",
+      "status": [
+        429
+      ]
+    },
+    "OFFERING_VERSION_CHANGED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The approved offering version has changed.",
+      "reserved": false,
+      "retry_hint": "Review current terms and obtain fresh consent before verifying.",
+      "status": [
+        409
+      ]
+    },
+    "ONE_PUBLISHER_PER_CALL": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The request's identifiers, contact or offering selection violate the API contract.",
+      "reserved": false,
+      "retry_hint": "Correct the request before retrying.",
+      "status": [
+        400
+      ]
+    },
+    "POLICY_DENIED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The request conflicts with published consent, purpose or regime policy.",
+      "reserved": false,
+      "retry_hint": "Correct the declared policy or selected offering; do not retry unchanged.",
+      "status": [
+        400,
+        403
+      ]
+    },
+    "POLICY_DOWNGRADE_FORBIDDEN": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The request conflicts with published consent, purpose or regime policy.",
+      "reserved": false,
+      "retry_hint": "Correct the declared policy or selected offering; do not retry unchanged.",
+      "status": [
+        400,
+        403
+      ]
+    },
+    "PROGRAM_CATALOGUE_LIMIT": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The program catalogue exceeds its configured response bound.",
+      "reserved": false,
+      "retry_hint": "Correct the program or publisher selection before starting a new operation.",
+      "status": [
+        503
+      ]
+    },
+    "PROGRAM_INVALID": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The program definition or resolved scope is invalid.",
+      "reserved": false,
+      "retry_hint": "Correct the program or publisher selection before starting a new operation.",
+      "status": [
+        400,
+        502
+      ]
+    },
+    "PROGRAM_RETIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "This pinned program has reached its announced retirement date.",
+      "reserved": false,
+      "retry_hint": "Select a published successor and request fresh consent.",
+      "status": [
+        410
+      ]
+    },
+    "PROGRAM_UNAVAILABLE_AT_PUBLISHER": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The chosen publisher cannot resolve all required program items with a compatible consent policy; specify offerings if matching is ambiguous.",
+      "reserved": false,
+      "retry_hint": "Correct the program or publisher selection before starting a new operation.",
+      "status": [
+        409
+      ]
+    },
+    "PROVIDER_SELECTION_LOCKED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "This case is already bound to a provider choice.",
+      "reserved": false,
+      "retry_hint": "Resume this case with the original choice.",
+      "status": [
+        409
+      ]
+    },
+    "PROVIDER_SELECTION_UNKNOWN": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The human provider-selection session is missing or expired.",
+      "reserved": false,
+      "retry_hint": "Return to the application to begin a fresh selection.",
+      "status": [
+        404
+      ]
+    },
+    "PROVIDER_UNKNOWN": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The selected brand does not exist in this country's directory.",
+      "reserved": false,
+      "retry_hint": "Refresh the provider list for the selected country.",
+      "status": [
+        400
+      ]
+    },
+    "PUBLISHER_UNAVAILABLE": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "A dependency was unavailable before verification forwarding.",
+      "reserved": false,
+      "retry_hint": "Back off with jitter, check service health, and keep the original operation key.",
+      "status": [
+        503
+      ]
+    },
+    "RECEIPT_NOT_FOUND": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The requested vault reference or scoped resource is not available.",
+      "reserved": false,
+      "retry_hint": "Check the reference and ownership. Gateway case/receipt state is process-local in the current single-replica slice.",
+      "status": [
+        404
+      ]
+    },
+    "REGIME_FLOOR_VIOLATION": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The request conflicts with published consent, purpose or regime policy.",
+      "reserved": false,
+      "retry_hint": "Correct the declared policy or selected offering; do not retry unchanged.",
+      "status": [
+        400,
+        403
+      ]
+    },
+    "RELEASE_EVIDENCE_REQUIRED": {
+      "billing": "UNKNOWN",
+      "meaning": "The stored receipt has no complete release evidence bundle; this does not change its original billing outcome.",
+      "reserved": false,
+      "retry_hint": "Reconcile the original receipt and retain its available evidence. Use a registered release for future verification.",
+      "status": [
+        409
+      ]
+    },
+    "REQUEST_PROOF_INVALID": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The signed consent or delivery request proof is invalid.",
+      "reserved": false,
+      "retry_hint": "Investigate the configured keys and request binding.",
+      "status": [
+        403
+      ]
+    },
+    "REQUEST_REPLAY": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "A one-time signed request proof has already been consumed.",
+      "reserved": false,
+      "retry_hint": "Use the original operation's status; generate a fresh proof only for an authorised new request.",
+      "status": [
+        409
+      ]
+    },
+    "REQUEST_TOO_LARGE": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The request exceeds the Gateway's 65,536-byte limit.",
+      "reserved": false,
+      "retry_hint": "Reduce the request to the documented schema; never split one publisher verification into duplicate attempts.",
+      "status": [
+        413
+      ]
+    },
+    "REQUIRED_OFFERING": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The request's identifiers, contact or offering selection violate the API contract.",
+      "reserved": false,
+      "retry_hint": "Correct the request before retrying.",
+      "status": [
+        400
+      ]
+    },
+    "RESEND_IDEMPOTENCY_CONFLICT": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "An idempotency key was reused for a different operation or payload.",
+      "reserved": false,
+      "retry_hint": "Use the original request and key. Investigate the mismatch before creating another operation.",
+      "status": [
+        409
+      ]
+    },
+    "RESPONSE_ALREADY_CONSUMED": {
+      "billing": "UNKNOWN",
+      "meaning": "A transport, execution or integrity failure may follow an admitted verification.",
+      "reserved": false,
+      "retry_hint": "Reconcile wallet activity and retry only the original case and idempotency key. Do not assume no charge or create a replacement key.",
+      "status": [
+        400,
+        500,
+        502
+      ]
+    },
+    "ROUTE_NOT_FOUND": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The requested route does not exist.",
+      "reserved": false,
+      "retry_hint": "Check the Gateway base URL and API path.",
+      "status": [
+        404
+      ]
+    },
+    "SANDBOX_ORIGIN_MISMATCH": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Required deployment or provider configuration failed validation before forwarding.",
+      "reserved": false,
+      "retry_hint": "Correct configuration and service health; do not retry blindly.",
+      "status": [
+        500,
+        502,
+        503
+      ]
+    },
+    "SESSION_NOT_FOUND": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The requested vault reference or scoped resource is not available.",
+      "reserved": false,
+      "retry_hint": "Check the reference and ownership. Gateway case/receipt state is process-local in the current single-replica slice.",
+      "status": [
+        404
+      ]
+    },
+    "SETTINGS_CURRENCY_REQUIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Required deployment or provider configuration failed validation before forwarding.",
+      "reserved": false,
+      "retry_hint": "Correct configuration and service health; do not retry blindly.",
+      "status": [
+        500,
+        502,
+        503
+      ]
+    },
+    "SIGNED_NOTICE_REQUIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The offering lacks required signed notice or delivery configuration.",
+      "reserved": false,
+      "retry_hint": "Ask the publisher/operator to complete publication configuration.",
+      "status": [
+        409
+      ]
+    },
+    "SINGLE_OFFERING_REQUIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The request's identifiers, contact or offering selection violate the API contract.",
+      "reserved": false,
+      "retry_hint": "Correct the request before retrying.",
+      "status": [
+        400
+      ]
+    },
+    "SPEND_CAP_REACHED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "A daily, calendar-month, agent or in-flight spend limit would be exceeded.",
+      "reserved": false,
+      "retry_hint": "Wait for the applicable UTC period or reservation release, or ask finance to change the cap; preserve the verification idempotency key.",
+      "status": [
+        429
+      ]
+    },
+    "SPONSOR_REQUIRED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "This actor cannot perform the requested human or agent operation.",
+      "reserved": false,
+      "retry_hint": "Use the authorised human flow; never expose a code or hosted capability to an agent.",
+      "status": [
+        403
+      ]
+    },
+    "SUBJECT_REF_UNKNOWN": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The requested vault reference or scoped resource is not available.",
+      "reserved": false,
+      "retry_hint": "Check the reference and ownership. Gateway case/receipt state is process-local in the current single-replica slice.",
+      "status": [
+        404
+      ]
+    },
+    "TARGET_SUSPENDED": {
+      "billing": "UNKNOWN",
+      "meaning": "Security Operations suspended an identity or offering involved in this request.",
+      "reserved": false,
+      "retry_hint": "Contact the operator. Reconcile any earlier submission before starting another exchange.",
+      "status": [
+        403
+      ]
+    },
+    "TICKET_INVALID": {
+      "billing": "UNKNOWN",
+      "meaning": "A signature, key, manifest or ticket failed validation.",
+      "reserved": false,
+      "retry_hint": "Stop and investigate trust/configuration. Reconcile the original operation if it was already submitted.",
+      "status": [
+        400,
+        403,
+        502
+      ]
+    },
+    "UNAUTHENTICATED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The app credential or Gateway OAuth/DPoP proof is invalid, expired, revoked or replayed.",
+      "reserved": false,
+      "retry_hint": "Refresh credentials/proofs through the configured provider. Never reuse a DPoP proof.",
+      "status": [
+        401
+      ]
+    },
+    "UNCERTAIN_DELIVERY": {
+      "billing": "UNKNOWN",
+      "meaning": "A transport, execution or integrity failure may follow an admitted verification.",
+      "reserved": false,
+      "retry_hint": "Reconcile wallet activity and retry only the original case and idempotency key. Do not assume no charge or create a replacement key.",
+      "status": [
+        400,
+        500,
+        502
+      ]
+    },
+    "UNSUPPORTED_MEDIA_TYPE": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "A JSON operation did not receive application/json.",
+      "reserved": false,
+      "retry_hint": "Send Content-Type: application/json.",
+      "status": [
+        415
+      ]
+    },
+    "UPDATE_PENDING": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The selected publisher has not yet adopted this program version.",
+      "reserved": false,
+      "retry_hint": "Choose a compatible published version or wait for a coverage change.",
+      "status": [
+        409
+      ]
+    },
+    "UPSTREAM_INVALID": {
+      "billing": "UNKNOWN",
+      "meaning": "A transport, execution or integrity failure may follow an admitted verification.",
+      "reserved": false,
+      "retry_hint": "Reconcile wallet activity and retry only the original case and idempotency key. Do not assume no charge or create a replacement key.",
+      "status": [
+        400,
+        500,
+        502
+      ]
+    },
+    "UPSTREAM_UNAVAILABLE": {
+      "billing": "UNKNOWN",
+      "meaning": "A transport, execution or integrity failure may follow an admitted verification.",
+      "reserved": false,
+      "retry_hint": "Reconcile wallet activity and retry only the original case and idempotency key. Do not assume no charge or create a replacement key.",
+      "status": [
+        400,
+        500,
+        502
+      ]
+    },
+    "USAGE_RECEIPT_INVALID": {
+      "billing": "UNKNOWN",
+      "meaning": "A transport, execution or integrity failure may follow an admitted verification.",
+      "reserved": false,
+      "retry_hint": "Reconcile wallet activity and retry only the original case and idempotency key. Do not assume no charge or create a replacement key.",
+      "status": [
+        400,
+        500,
+        502
+      ]
+    },
+    "VAULT_BUSY": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "A bounded admission or concurrency limit refused this request.",
+      "reserved": false,
+      "retry_hint": "Back off with jitter and retry later; keep the original operation key.",
+      "status": [
+        429
+      ]
+    },
+    "VAULT_CONFIGURATION_INVALID": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Required deployment or provider configuration failed validation before forwarding.",
+      "reserved": false,
+      "retry_hint": "Correct configuration and service health; do not retry blindly.",
+      "status": [
+        500,
+        502,
+        503
+      ]
+    },
+    "VAULT_RESPONSE_INVALID": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "Required deployment or provider configuration failed validation before forwarding.",
+      "reserved": false,
+      "retry_hint": "Correct configuration and service health; do not retry blindly.",
+      "status": [
+        500,
+        502,
+        503
+      ]
+    },
+    "VAULT_UNAVAILABLE": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "A dependency was unavailable before verification forwarding.",
+      "reserved": false,
+      "retry_hint": "Back off with jitter, check service health, and keep the original operation key.",
+      "status": [
+        503
+      ]
+    },
+    "VOLUME_CAP_REACHED": {
+      "billing": "NOT_CAPTURED",
+      "meaning": "The offering has reached its rolling authorization volume cap.",
+      "reserved": false,
+      "retry_hint": "Wait for the rolling 24-hour window.",
+      "status": [
+        429
+      ]
+    }
+  }
+}

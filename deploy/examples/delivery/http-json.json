@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "publisher_id": "replace-publisher",
+  "environment": "sandbox",
+  "sender": "YourBrand",
+  "daily_cap": 1000,
+  "route": {
+    "kind": "http",
+    "endpoint": "https://sms.example/messages",
+    "ca_certificate": "/run/material/sms-ca.pem",
+    "token_file": "/run/material/sms-token",
+    "token_header": "Authorization",
+    "token_prefix": "Bearer ",
+    "encoding": "json",
+    "fields": {
+      "destination": {
+        "source": "destination"
+      },
+      "message": {
+        "source": "text"
+      },
+      "sender": {
+        "source": "sender"
+      },
+      "request_id": {
+        "source": "idempotency_id"
+      }
+    },
+    "success_status": 202
+  },
+  "console_origins": [
+    "https://console.example"
+  ]
+}

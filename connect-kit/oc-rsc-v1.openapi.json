@@ -1,0 +1,610 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Opencheque read-only record source",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://source.example.invalid/oc-rsc/v1"
+    }
+  ],
+  "paths": {
+    "/contacts": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "description": "Exact normalized contact type or key"
+          },
+          {
+            "in": "query",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "description": "Exact normalized contact type or key"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Typed rows; empty items means not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contacts"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Source unavailable. Never represent this as an empty successful response."
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authenticated source health",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "contract"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "status": {
+                      "const": "ok"
+                    },
+                    "contract": {
+                      "const": "oc-rsc/v1"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/claims/UtilityOccupancyV1": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ids",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "description": "Percent-encoded JSON string array (maximum 8 identifiers)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Typed rows; empty items means not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtilityOccupancyV1"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Source unavailable. Never represent this as an empty successful response."
+          }
+        }
+      }
+    },
+    "/claims/PayrollIncomeV1": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ids",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "description": "Percent-encoded JSON string array (maximum 8 identifiers)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Typed rows; empty items means not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayrollIncomeV1"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Source unavailable. Never represent this as an empty successful response."
+          }
+        }
+      }
+    },
+    "/claims/ResidencyProximityV1": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ids",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "description": "Percent-encoded JSON string array (maximum 8 identifiers)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Typed rows; empty items means not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResidencyProximityV1"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Source unavailable. Never represent this as an empty successful response."
+          }
+        }
+      }
+    },
+    "/claims/AccountTenureV1": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ids",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "description": "Percent-encoded JSON string array (maximum 8 identifiers)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Typed rows; empty items means not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountTenureV1"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Source unavailable. Never represent this as an empty successful response."
+          }
+        }
+      }
+    },
+    "/claims/TelcoTenureV1": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ids",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "description": "Percent-encoded JSON string array (maximum 8 identifiers)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Typed rows; empty items means not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelcoTenureV1"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Source unavailable. Never represent this as an empty successful response."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Contacts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "contact_key",
+                "contact_type",
+                "record_id",
+                "contact_role",
+                "status",
+                "verified_at",
+                "last_delivered_at",
+                "contact_since",
+                "sim_swap_at"
+              ],
+              "properties": {
+                "contact_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "contact_type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "record_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "contact_role": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "status": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "verified_at": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64"
+                },
+                "last_delivered_at": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64"
+                },
+                "contact_since": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64"
+                },
+                "sim_swap_at": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      },
+      "UtilityOccupancyV1": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "record_id",
+                "premise_address_key",
+                "active_occupancy_days_90d",
+                "avg_daily_kwh_milli",
+                "evening_load_ratio_bps",
+                "account_tenure_days",
+                "service_status_code"
+              ],
+              "properties": {
+                "record_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "premise_address_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "active_occupancy_days_90d": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "avg_daily_kwh_milli": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "evening_load_ratio_bps": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "account_tenure_days": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "service_status_code": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PayrollIncomeV1": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "record_id",
+                "account_ref_key",
+                "income_band_code",
+                "payroll_months_90d",
+                "account_tenure_days",
+                "account_status_code"
+              ],
+              "properties": {
+                "record_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "account_ref_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "income_band_code": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "payroll_months_90d": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "account_tenure_days": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "account_status_code": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ResidencyProximityV1": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "record_id",
+                "home_cell",
+                "dwelling_days_90d",
+                "observation_days_90d",
+                "subscriber_tenure_days",
+                "service_status_code"
+              ],
+              "properties": {
+                "record_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "home_cell": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "dwelling_days_90d": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "observation_days_90d": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "subscriber_tenure_days": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "service_status_code": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      },
+      "AccountTenureV1": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "record_id",
+                "account_ref_key",
+                "account_tenure_days",
+                "account_status_code"
+              ],
+              "properties": {
+                "record_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "account_ref_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "account_tenure_days": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "account_status_code": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      },
+      "TelcoTenureV1": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "record_id",
+                "account_tenure_days",
+                "account_status_code"
+              ],
+              "properties": {
+                "record_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "account_tenure_days": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "account_status_code": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

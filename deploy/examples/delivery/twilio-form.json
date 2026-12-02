@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "publisher_id": "replace-publisher",
+  "environment": "sandbox",
+  "sender": "YourBrand",
+  "daily_cap": 1000,
+  "route": {
+    "kind": "http",
+    "endpoint": "https://api.twilio.com/2010-04-01/Accounts/REPLACE_ACCOUNT_SID/Messages.json",
+    "ca_certificate": "/run/material/sms-ca.pem",
+    "token_file": "/run/material/sms-token",
+    "token_header": "Authorization",
+    "token_prefix": "Basic ",
+    "encoding": "form",
+    "fields": {
+      "To": {
+        "source": "destination"
+      },
+      "From": {
+        "source": "sender"
+      },
+      "Body": {
+        "source": "text"
+      }
+    },
+    "success_status": 201
+  },
+  "console_origins": [
+    "https://console.example"
+  ]
+}

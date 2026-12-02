@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "publisher_id": "replace-publisher",
+  "environment": "sandbox",
+  "sender": "YourBrand",
+  "daily_cap": 1000,
+  "route": {
+    "kind": "smpp",
+    "host": "smsc.example",
+    "port": 3550,
+    "ca_certificate": "/run/material/smsc-ca.pem",
+    "source_ton": 5,
+    "source_npi": 0,
+    "system_id_file": "/run/material/smsc-system-id",
+    "password_file": "/run/material/smsc-password"
+  },
+  "console_origins": [
+    "https://console.example"
+  ]
+}

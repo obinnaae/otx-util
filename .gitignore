@@ -1,0 +1,22 @@
+# Local customer credentials and transaction evidence
+.env
+.env.*
+*.pin
+*.key
+*.pem
+bao-org.json
+pkcs11-org.json
+org-signer.json
+oc-case-*/
+oc-signing-*/
+*.p12
+*.pfx
+*.jws
+*.tfstate
+*.tfstate.*
+.terraform/
+__pycache__/
+.venv*/
+node_modules/
+dist/
+*.tgz

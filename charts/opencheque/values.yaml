@@ -1,0 +1,8 @@
+profile: production
+secretStore:
+  create: false
+  name: opencheque
+  provider: {}
+externalSecrets: {}
+configMaps: {}
+workloads: {}

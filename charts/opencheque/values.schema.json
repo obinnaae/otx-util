@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "profile",
+    "secretStore",
+    "externalSecrets",
+    "workloads"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "profile": {
+      "enum": [
+        "development",
+        "production"
+      ]
+    },
+    "secretStore": {
+      "type": "object",
+      "required": [
+        "create",
+        "name",
+        "provider"
+      ],
+      "properties": {
+        "create": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "externalSecrets": {
+      "type": "object"
+    },
+    "configMaps": {
+      "type": "object"
+    },
+    "workloads": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "image",
+          "port",
+          "resources",
+          "readinessProbe"
+        ],
+        "properties": {
+          "image": {
+            "type": "string",
+            "minLength": 1
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "replicas": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "resources": {
+            "type": "object",
+            "required": [
+              "requests",
+              "limits"
+            ],
+            "properties": {
+              "requests": {
+                "type": "object",
+                "required": [
+                  "cpu",
+                  "memory"
+                ]
+              },
+              "limits": {
+                "type": "object",
+                "required": [
+                  "cpu",
+                  "memory"
+                ]
+              }
+            }
+          },
+          "uid": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "readOnlyRootFilesystem": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "strategy": {
+            "enum": [
+              "Recreate",
+              "RollingUpdate"
+            ]
+          },
+          "readOnlyVolumes": {
+            "type": "array",
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "claimName",
+                "mountPath"
+              ],
+              "properties": {
+                "claimName": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$",
+                  "maxLength": 253
+                },
+                "mountPath": {
+                  "const": "/opt/opencheque/driver"
+                }
+              }
+            }
+          },
+          "networkPolicy": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ingress": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "egress": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "publisher-node",
+          "subscriber-gateway"
+        ]
+      }
+    }
+  }
+}
