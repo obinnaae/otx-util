@@ -1,0 +1,60 @@
+# Sourced by the verified launcher after release verification.
+consumer_dir="${XDG_DATA_HOME:-$HOME/.local/share}/opencheque/consumer/$OC_CHANNEL/${OC_PROFILE:-default}"
+[[ ${OC_PROFILE:-default} =~ ^[A-Za-z0-9_-]{1,64}$ ]] || die "Choose a profile name using letters, digits, underscores or hyphens."
+install -d -m 700 -- "$consumer_dir"
+action=${1:-}
+if [[ -z $action ]]; then
+  echo "Consumer workspace · $OC_CHANNEL"
+  if [[ -f "$consumer_dir/access-dir" ]]; then
+    printf '1. Resume my case or see its verified answer\n2. Request a new answer\n3. Try a practice receipt\n'
+    read -r -p "Choose 1, 2 or 3: " choice
+    case $choice in 1) action=resume;; 2) action=start;; 3) action=sample;; *) die 'Choose a listed option.';; esac
+  else
+    printf '1. Try a practice receipt (offline, free)\n2. Connect my Consumer workspace\n'
+    read -r -p "Choose 1 or 2: " choice
+    case $choice in 1) action=sample;; 2) action=connect;; *) die 'Choose a listed option.';; esac
+  fi
+fi
+case "$action" in
+  sample) oc_tools --network none -- python3 /kit/tools/consumer-onboard.py sample --channel "$OC_CHANNEL"; return;;
+  gateway) shift; source "$KIT/onboard/service" subscriber-gateway "$@"; return;;
+  prepare-access)
+    read -r -p "New private directory for the access handoff (absolute path): " access
+    [[ $access == /* && $access != *:* && $access != *$'\n'* && ! -e "$access" ]] || die 'Choose a new absolute directory.'
+    read -r -p "Existing Gateway application-token file (absolute path): " token
+    read -r -p "Trusted Gateway CA file (absolute path): " ca
+    [[ $token == /* && $ca == /* && -f "$token" && -f "$ca" ]] || die 'Choose readable files from your Gateway deployment.'
+    mkdir -m 700 -- "$access"
+    ln -s -- "$token" "$access/gateway.token"
+    ln -s -- "$ca" "$access/gateway-ca.pem"
+    oc_tools --network none -v "$access:/state:rw" -- python3 /kit/tools/consumer-onboard.py prepare-access --channel "$OC_CHANNEL"
+    return;;
+  connect)
+    workspace=${OC_WORKSPACE_FILE:-}
+    [[ -n $workspace ]] || read -r -p "Consumer workspace file downloaded from Settings → Onboarding: " workspace
+    read -r -p "Access directory supplied by your Gateway administrator: " access
+    [[ -f "$workspace" && -d "$access" ]] || die 'Choose the downloaded workspace file and access directory.'
+    access=$(cd -- "$access" && pwd -P)
+    workspace=$(realpath -- "$workspace");;
+  start|resume)
+    [[ -f "$consumer_dir/access-dir" && -f "$consumer_dir/workspace.json" ]] || die 'First run ./opencheque consumer connect.'
+    IFS= read -r access < "$consumer_dir/access-dir"
+    workspace="$consumer_dir/workspace.json";;
+  *) die 'Choose sample, connect, start, resume, prepare-access or gateway.';;
+esac
+[[ $access != *$'\n'* && $access != *:* && $workspace != *:* && $workspace != *$'\n'* && $access == /* ]] || die 'The access directory needs a single absolute path.'
+opts=(-v "$workspace:/access/workspace.json:ro" -v "$consumer_dir:/state:rw")
+for file in connection.json gateway.token gateway-ca.pem; do
+  [[ -f "$access/$file" && -r "$access/$file" ]] || die "Missing or unreadable $file in the access directory."
+  source_path=$(realpath -- "$access/$file")
+  [[ $source_path != *:* && $source_path != *$'\n'* ]] || die 'Use ordinary Linux filenames for the access files.'
+  opts+=(-v "$source_path:/access/$file:ro")
+done
+oc_tools "${opts[@]}" -e "OC_WORKSPACE_RELEASE_PIN=$OC_WORKSPACE_RELEASE_PIN" -- python3 /kit/tools/consumer-onboard.py "$action" --channel "$OC_CHANNEL"
+if [[ $action == connect ]]; then
+  cp -- "$workspace" "$consumer_dir/workspace.new"
+  printf '%s\n' "$access" > "$consumer_dir/access-dir.new"
+  mv -- "$consumer_dir/workspace.new" "$consumer_dir/workspace.json"
+  mv -- "$consumer_dir/access-dir.new" "$consumer_dir/access-dir"
+  printf 'Connected. Use ./opencheque consumer start to request an answer. Private receipts will be saved in %s.\n' "$consumer_dir"
+fi

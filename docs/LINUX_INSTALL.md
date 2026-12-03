@@ -1,5 +1,23 @@
 # Install OpenCheque on Linux
 
+## Guided container setup
+
+For the shortest path, use a 64-bit Intel/AMD Linux account with a working container engine. On Ubuntu or Debian, an administrator can install the prerequisites with the commands below. Run the version and environment checks as your own unprivileged account.
+
+~~~bash
+sudo apt-get update
+sudo apt-get install -y podman uidmap slirp4netns fuse-overlayfs bash curl ca-certificates coreutils tar gzip util-linux
+uname -sm
+podman info --format '{{.Host.Security.Rootless}}'
+~~~
+
+The first check should show Linux x86_64 and the second should print true. On other supported Linux installations, follow the engine’s installation instructions. An existing Docker Engine is also supported by the launcher. Use your organisation’s approved engine access policy. [Podman installation](https://podman.io/docs/installation) · [Docker Engine installation](https://docs.docker.com/engine/install/)
+
+Sign in to your trusted Console, select your organisation and environment and open **Settings → Onboarding**. Download the workspace file and use **Copy Linux setup command**. That command verifies an exact kit archive before it runs. On first use, the launcher needs HTTPS access to the public kit, signature verifier, container registry and package sources. The guided setup supplies the OpenCheque CLI, language runtime and signer clients. [Publisher walkthrough](PUBLISHER_CONTAINER.md) · [Consumer walkthrough](CONSUMER_CONTAINER.md)
+
+## Native CLI installation
+
+
 Start here on the machine where you will sign an offering or verify a receipt. `oc` is the OpenCheque command-line program. It comes inside the signed OpenCheque release. A Git checkout alone gives you the guides, examples and installation tools.
 
 The commands below target **64-bit Intel/AMD Linux** with Bash, on Debian 13 or Ubuntu 24.04 LTS. You need a normal Linux account with a home directory, outbound HTTPS to GitHub and your distribution's package servers, and permission to install system packages. If your account cannot use `sudo`, give **step 1** to the Linux administrator. Run the remaining steps as the account that will use OpenCheque. The public package is for the sandbox. A production operator must supply the approved production release and its independent verification key. [Production installation](RELEASE_AND_NODE_INSTALLATION.md#production-and-upgrades)

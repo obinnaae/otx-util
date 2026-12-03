@@ -1,5 +1,7 @@
 # Consumer administrator guide
 
+**First time here?** Follow [Get your first verified answer](CONSUMER_CONTAINER.md). The guided container lets you check a practice receipt, connect a Gateway access directory and request a real answer. The steps below cover creating the workspace and the native CLI and SDK route for integration teams.
+
 This walkthrough ends with your backend receiving one consented answer, checking its receipt and finding the corresponding USD charge. Use a **Consumer** organisation separate from the counterparty following the [publisher guide](PUBLISHER_ADMIN_GUIDE.md). An administrator owns workspace setup, a developer owns the private Gateway, Finance owns the wallet and the beneficiary decides whether to share an answer.
 
 ## Start here on Linux

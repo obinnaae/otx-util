@@ -1,5 +1,7 @@
 # Prepare your organisation for onboarding
 
+For your first session, start with [the guided publisher setup](PUBLISHER_CONTAINER.md) or [the guided consumer setup](CONSUMER_CONTAINER.md). You can practise without an enrolled service. The handoff below lists the responsibilities for connecting a real workspace.
+
 Use a separate workspace, signing identity and private working directory for each organisation and environment. The publisher evaluates its records and signs an offering. The consumer opens a case and verifies the resulting receipt. The beneficiary reviews the request and decides whether to approve it.
 
 ## Start with the Linux tools

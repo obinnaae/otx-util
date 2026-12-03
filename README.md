@@ -1,5 +1,9 @@
 # OpenCheque customer kit
 
+## Start with your workspace
+
+Sign in to your organisation’s Console and open **Settings → Onboarding**. The guided Linux setup includes the OpenCheque tools and offers an offline practice run. [Publish your first offering](docs/PUBLISHER_CONTAINER.md) · [Get your first verified answer](docs/CONSUMER_CONTAINER.md)
+
 Publishers use OpenCheque to evaluate claims against their own records and return bounded, signed answers. Consumers use a Gateway in their own environment to request those answers with the required authority, verify receipts and reconcile USD charges.
 
 **First time using OpenCheque?** [Install the OpenCheque CLI on Linux](docs/LINUX_INSTALL.md). Start at a clean terminal, verify the signed release and run your first command. Then use the [onboarding handoff](docs/BEFORE_YOU_BEGIN.md) to find out who supplies your account, addresses, keys and files. The [role-specific tools guide](docs/ONBOARDING_TOOLS.md) covers signing, deployment and SDKs.

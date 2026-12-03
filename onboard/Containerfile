@@ -1,0 +1,11 @@
+FROM docker.io/library/python:3.13-slim-trixie@sha256:e123d49d13f666b842ae2b925bf30703910481c67c89edc0a6b42e09d2b2168d
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      softhsm2 libodbc2 ca-certificates openssl \
+    && rm -rf /var/lib/apt/lists/*
+COPY pkcs11-requirements.lock cloud-signer-requirements.lock requirements.lock onboarding-requirements.lock /tmp/locks/
+RUN python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r /tmp/locks/pkcs11-requirements.lock \
+    && python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r /tmp/locks/cloud-signer-requirements.lock \
+    && python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r /tmp/locks/requirements.lock \
+    && python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r /tmp/locks/onboarding-requirements.lock \
+    && python -m pip check
+ENV PYTHONPATH=/kit/sdk/python PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 HOME=/tmp

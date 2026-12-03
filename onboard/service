@@ -1,0 +1,113 @@
+# Deploy an enrolled workload from a private service bundle. The organisation signer has its own profile.
+service=$1; shift
+case "$service" in publisher-node|subscriber-gateway) ;; *) die 'Unknown service role.';; esac
+action=${1:-start}
+profile_dir="${XDG_DATA_HOME:-$HOME/.local/share}/opencheque/services/$OC_CHANNEL/$OC_PROFILE/$service"
+name="oc-$OC_CHANNEL-$OC_PROFILE-$service"
+install -d -m 700 "$profile_dir"
+command -v flock >/dev/null || die 'Install util-linux for the service deployment lock.'
+exec 9>"$profile_dir/lock"
+flock -n 9 || die 'A deployment is already in progress for this profile.'
+service_owned() {
+  local label
+  label=$("$OC_ENGINE" inspect --format '{{index .Config.Labels "io.opencheque.setup"}}' "$name")
+  [[ $label == "$name" ]] || die 'Another container owns this name. Choose another OC_PROFILE.'
+}
+service_test() {
+  local host port bundle ca status
+  IFS= read -r host < "$profile_dir/tls-host"; IFS= read -r port < "$profile_dir/port"
+  IFS= read -r bundle < "$profile_dir/bundle-path"
+  ca="$bundle/tls/ca.crt"
+  status=$("$OC_ENGINE" inspect --format '{{.State.Status}}' "$name")
+  if [[ $status == running ]] && curl --fail --silent --output /dev/null --noproxy '*' --max-time 4 \
+      --cacert "$ca" --resolve "$host:$port:127.0.0.1" "https://$host:$port/healthz"; then
+    printf '%s is running and its TLS health check passed. Check admission or integration status in the Console.\n' "$service"
+  else
+    printf '%s container state: %s. The TLS health check has not passed. Ask the deployment owner to check the listener, mounted identity and service routes.\n' "$service" "$status" >&2
+    return 1
+  fi
+}
+validate_bundle() {
+  local workspace=$1 bundle=$2 item
+  local parts=(config tls material public) mounts=()
+  if [[ $service == publisher-node ]]; then
+    parts+=(source-credentials canaries delivery enrolment)
+  else
+    parts+=(oauth vault trust identity credentials)
+  fi
+  for item in "${parts[@]}"; do
+    [[ ! -L $bundle/$item ]] || die "The service bundle contains a linked $item directory."
+    [[ -d $bundle/$item ]] || continue
+    mounts+=(-v "$bundle/$item:/bundle/$item:ro")
+  done
+  oc_tools --network none "${mounts[@]}" -v "$workspace:/workspace.json:ro" -- python3 /kit/tools/service-onboard.py \
+    "$service" "$OC_CHANNEL" "$OC_MANIFEST_DIGEST" "$OC_WORKSPACE_RELEASE_PIN" < /dev/null
+}
+if [[ $action == status || $action == restart ]]; then
+  [[ -f "$profile_dir/bundle-path" ]] || die 'This profile has no running service yet.'
+  service_owned
+  if [[ $action == restart ]]; then
+    running_image=$("$OC_ENGINE" inspect --format '{{.Image}}' "$name")
+    [[ ${running_image#sha256:} == "${OC_IMAGE_DIGEST#sha256:}" ]] || die 'The installed runtime uses a different release. Use the authorised rollout process.'
+    IFS= read -r bundle < "$profile_dir/bundle-path"
+    validate_bundle "$profile_dir/workspace.json" "$bundle" >/dev/null || die 'The current configuration failed its release and workspace checks.'
+    "$OC_ENGINE" restart "$name" >/dev/null 9>&-
+    for attempt in 1 2 3 4 5; do if service_test 2>/dev/null; then return; fi; sleep 2; done
+  fi
+  service_test
+  return
+fi
+[[ $action == start || $action == check ]] || die 'Choose start, check, status or restart.'
+if [[ $action == start ]] && "$OC_ENGINE" container inspect "$name" >/dev/null 2>&1; then
+  service_owned
+  [[ -f "$profile_dir/bundle-path" ]] || die 'A container exists but its deployment record is incomplete. Reconcile it with your infrastructure owner.'
+  service_test
+  return
+fi
+workspace=${OC_WORKSPACE_FILE:-}
+[[ -n $workspace ]] || read -r -p "Console workspace download (absolute path): " workspace
+read -r -p "Private service bundle directory from the deployment owner: " bundle
+[[ -r "$workspace" && -f "$workspace" && -f "$bundle/config/config.json" && -f "$bundle/tls/ca.crt" ]] || die 'Select the workspace download and the service bundle with config/config.json and tls/ca.crt.'
+workspace=$(realpath -- "$workspace"); bundle=$(realpath -- "$bundle")
+[[ $bundle != *:* && $workspace != *:* && $bundle != *$'\n'* && $workspace != *$'\n'* ]] || die 'Use ordinary Linux paths without colons or line breaks.'
+dirs=$(validate_bundle "$workspace" "$bundle") || die 'The supplied service bundle did not pass verification.'
+# An interactive engine can append CR to lines from its pseudo terminal.
+dirs=${dirs//$'\r'/}
+if [[ $action == check ]]; then printf 'Service inputs match %s, your workspace and its signed release.\n' "$OC_CHANNEL"; return; fi
+read -r -p "Approved private container network (already created by your administrator): " network
+[[ $network =~ ^[A-Za-z0-9_-]+$ && $network != host && $network != none ]] || die 'Choose a named private bridge network.'
+driver=$("$OC_ENGINE" network inspect --format '{{.Driver}}' "$network")
+[[ $driver == bridge ]] || die 'The Linux route requires a private bridge network.'
+read -r -p "TLS hostname on the issued service certificate: " host
+[[ $host =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]] || die 'Enter the issued TLS hostname.'
+read -r -p "Local HTTPS port [8443]: " port
+port=${port:-8443}
+[[ $port =~ ^[1-9][0-9]{0,4}$ ]] && (( port >= 1024 && port <= 65535 )) || die 'Choose an unprivileged TCP port (1024–65535).'
+args=(--name "$name" --label "io.opencheque.setup=$name" --network "$network" --read-only --cap-drop ALL
+      --security-opt no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,noexec --restart unless-stopped
+      -p "127.0.0.1:$port:8443")
+if [[ $OC_ENGINE == podman ]]; then
+  [[ $(id -u) != 0 ]] || die 'Use an unprivileged deployment account.'
+  args+=(--userns=keep-id --user "$(id -u):$(id -g)")
+else
+  [[ $(id -u) != 0 ]] || die 'Use an unprivileged deployment account.'
+  args+=(--user "$(id -u):$(id -g)")
+fi
+while IFS= read -r dir; do
+  [[ $dir =~ ^[a-z][a-z-]*$ ]] || die 'Unexpected service mount name.'
+  args+=(-v "$bundle/$dir:/run/$dir:ro")
+done <<< "$dirs"
+install -d -m 700 "$profile_dir/data"
+args+=(-v "$profile_dir/data:/var/lib/opencheque:rw")
+printf 'Start %s for %s? The TLS listener will be available locally on port %s.\n' "$service" "$OC_CHANNEL" "$port"
+read -r -p 'Type START to continue: ' confirm
+[[ $confirm == START ]] || die 'Deployment cancelled.'
+"$OC_ENGINE" load -i "$OC_RELEASE_DIR/image.oci.tar" >/dev/null
+id=$("$OC_ENGINE" image inspect --format '{{.Id}}' "$OC_IMAGE_DIGEST")
+[[ ${id#sha256:} == "${OC_IMAGE_DIGEST#sha256:}" ]] || die 'The imported image differs from the verified release.'
+install -m 600 -- "$workspace" "$profile_dir/workspace.json"
+printf '%s\n' "$host" > "$profile_dir/tls-host"; printf '%s\n' "$port" > "$profile_dir/port"
+printf '%s\n' "$bundle" > "$profile_dir/bundle-path"
+"$OC_ENGINE" run -d "${args[@]}" --entrypoint "/usr/local/bin/$service" "$OC_IMAGE_DIGEST" /run/config/config.json >/dev/null 9>&-
+for attempt in 1 2 3 4 5; do if service_test 2>/dev/null; then return; fi; sleep 2; done
+service_test

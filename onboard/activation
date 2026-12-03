@@ -1,0 +1,36 @@
+# Sourced by the verified launcher after selecting publisher custody.
+[[ $# == 0 ]] || die 'Use ./opencheque publisher activate or ./opencheque publisher enrol'
+pointer="${XDG_DATA_HOME:-$HOME/.local/share}/opencheque/services/$OC_CHANNEL/$OC_PROFILE/publisher-node/bundle-path"
+if [[ -s $pointer ]]; then
+  IFS= read -r bundle < "$pointer"
+else
+  read -r -p 'Deployment owner’s prepared Publisher Node bundle (absolute directory): ' bundle
+fi
+[[ -n $bundle && $bundle == /* && -d $bundle && ! -L $bundle ]] || die 'Select the ordinary, absolute service bundle directory.'
+bundle=$(realpath -- "$bundle")
+[[ $bundle != / && $bundle != "$HOME" && $bundle != *:* && $bundle != *$'\n'* ]] || die 'Choose a dedicated service bundle directory.'
+activation_mounts=()
+for part in config public canaries; do
+  [[ -d $bundle/$part && ! -L $bundle/$part ]] || die "The deployment bundle needs an ordinary $part directory."
+  unsafe=$(find "$bundle/$part" ! -type f ! -type d -print -quit) || die 'Unable to inspect bundle permissions.'
+  [[ -z $unsafe ]] || die "Use regular files and directories under $part."
+  mode=ro; [[ $part != config ]] || mode=rw
+  activation_mounts+=(-v "$bundle/$part:/run/$part:$mode")
+done
+if [[ $action == enrol ]]; then
+  # The offline derivation container has the service keys, with no organisation signer.
+  # A second container can sign the public proposal without service key access.
+  prep_mounts=()
+  for part in config public material delivery tls source-credentials; do
+    [[ -d $bundle/$part ]] || continue
+    [[ ! -L $bundle/$part ]] || die "Use an ordinary $part directory."
+    unsafe=$(find "$bundle/$part" ! -type f ! -type d -print -quit) || die 'Unable to inspect service bundle.'
+    [[ -z $unsafe ]] || die "Use regular files and directories under $part."
+    prep_mounts+=(-v "$bundle/$part:/run/$part:ro")
+  done
+  oc_tools --network none "${prep_mounts[@]}" -- python3 /kit/tools/publisher-enrolment.py prepare "$OC_CHANNEL" "$OC_MANIFEST_DIGEST" > "$work/node-proposal.json"
+  [[ -s $work/node-proposal.json && $(stat -c %s -- "$work/node-proposal.json") -le 16384 ]] || die 'The Node registration proposal could not be derived.'
+  oc_tools "${pub_mounts[@]}" "${activation_mounts[@]}" -v "$work/node-proposal.json:/node-proposal.json:ro" -- python3 /kit/tools/publisher-enrolment.py approve "$OC_CHANNEL" "$OC_MANIFEST_DIGEST"
+else
+  oc_tools "${pub_mounts[@]}" "${activation_mounts[@]}" -- python3 /kit/tools/publisher-activation.py "$OC_MANIFEST_DIGEST"
+fi

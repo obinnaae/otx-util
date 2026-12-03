@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write an oc signer configuration for the OpenBao or PKCS#11 adapter in this kit."""
+"""Write an oc signer configuration for the OpenBao, PKCS#11 or cloud KMS adapter in this kit."""
 import argparse
 import json
 import os
@@ -13,7 +13,7 @@ def configure(adapter, provider, output, python, softhsm_config):
     # Preserve the virtual environment's interpreter path, including its final symlink.
     interpreter = python.absolute()
     if not interpreter.is_file() or not os.access(interpreter, os.X_OK):
-        raise ValueError("Choose an executable Python interpreter. For PKCS#11 use your signer virtual environment.")
+        raise ValueError("Choose an executable Python interpreter. Use the signer environment with your adapter dependencies.")
     provider = provider.absolute()
     if not provider.is_file():
         raise ValueError("Choose the provider configuration JSON file.")
@@ -40,7 +40,7 @@ def configure(adapter, provider, output, python, softhsm_config):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("adapter", choices=("bao", "pkcs11"))
+    parser.add_argument("adapter", choices=("bao", "pkcs11", "cloud"))
     parser.add_argument("provider", type=Path, help="provider configuration readable by your signer")
     parser.add_argument("output", type=Path, help="new private output file")
     parser.add_argument("--python", type=Path, default=Path(sys.executable),

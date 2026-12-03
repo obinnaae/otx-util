@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+# Bootstrap a publisher or consumer from an independently authenticated kit.
+set -euo pipefail
+umask 077
+die() { printf 'OpenCheque: %s\n' "$*" >&2; exit 1; }
+usage() {
+  case "${1:-}" in
+    publisher) cat <<'HELP'
+./opencheque publisher                   Set up your publisher (same as setup)
+./opencheque publisher practice          Try a free, offline sample offering
+./opencheque publisher status            See your organisation key and last publication
+./opencheque publisher enrol             Register your first Node with an empty catalogue
+./opencheque publisher sign ACTION.json  Review, sign and send an approved Studio offering
+./opencheque publisher activate          Import an accepted offering and sign its Node registration
+./opencheque publisher node [start|check|status|restart]
+HELP
+      ;;
+    consumer) cat <<'HELP'
+./opencheque consumer                    Open the guided consumer menu
+./opencheque consumer sample             Verify a free, offline sample receipt
+./opencheque consumer connect            Connect your workspace to its Gateway
+./opencheque consumer start              Request an answer
+./opencheque consumer resume             Resume a case and verify its receipt
+./opencheque consumer prepare-access     Prepare a handoff for your Gateway user
+./opencheque consumer gateway [start|check|status|restart]
+HELP
+      ;;
+    *) cat <<'HELP'
+./opencheque publisher --help            Show publisher commands
+./opencheque consumer --help             Show consumer commands
+
+Start with ./opencheque publisher or ./opencheque consumer and follow the prompts.
+Requires Linux amd64 and Podman or Docker. See docs/LINUX_INSTALL.md.
+OC_CHANNEL selects sandbox (default) or production. OC_PROFILE selects a workspace.
+HELP
+      ;;
+  esac
+}
+case "${1:-}" in
+  -h|--help|"") usage; exit 0 ;;
+  publisher|consumer) role=$1; shift ;;
+  *) usage >&2; exit 2 ;;
+esac
+case "${1:-}" in -h|--help) usage "$role"; exit 0;; esac
+[[ $(uname -sm) == 'Linux x86_64' ]] || die "Install the Linux x86_64 runtime on a compatible machine."
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+OC_CHANNEL=${OC_CHANNEL:-sandbox}
+OC_PROFILE=${OC_PROFILE:-default}
+[[ $OC_PROFILE =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}$ ]] || die 'Choose a profile of 1–63 letters, numbers, dashes or underscores.'
+case "$OC_CHANNEL" in
+  sandbox)
+    OC_RELEASE_DIR=${OC_RELEASE_DIR:-"$repo/releases/sandbox-linux-amd64"}
+    trust_key=${OC_RELEASE_PUBLIC_KEY:-"$repo/trust/sandbox-release.pub"}
+    expected_pin=${OC_RELEASE_KEY_SHA256:-f2d846389a0dd419df7dcde69a32adc3485615e20417c49e872d2de33d9842d6}
+    ;;
+  production)
+    OC_RELEASE_DIR=${OC_RELEASE_DIR:?Choose the approved production package directory}
+    trust_key=${OC_RELEASE_PUBLIC_KEY:?Choose the operator-issued production public key}
+    expected_pin=${OC_RELEASE_KEY_SHA256:?Supply the independent production key fingerprint}
+    ;;
+  *) die 'OC_CHANNEL must be sandbox or production.' ;;
+esac
+for cmd in sha256sum curl mktemp; do command -v "$cmd" >/dev/null || die "Install $cmd from your Linux package manager."; done
+if [[ -n ${OC_ENGINE:-} ]]; then
+  [[ $OC_ENGINE == podman || $OC_ENGINE == docker ]] || die 'OC_ENGINE must be podman or docker.'
+elif command -v podman >/dev/null; then OC_ENGINE=podman
+elif command -v docker >/dev/null; then OC_ENGINE=docker
+else die 'Install Podman or Docker. See docs/LINUX_INSTALL.md.'; fi
+OC_RELEASE_DIR=$(cd -- "$OC_RELEASE_DIR" && pwd -P)
+work=$(mktemp -d "${TMPDIR:-/tmp}/opencheque-setup-XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+OC_RUNTIME_DIR=$work
+KIT="$work/kit"
+mkdir -p "$KIT" "$work/bin" "$work/receipt" "$work/build"
+cp -- "$trust_key" "$work/release.pub"
+[[ ${expected_pin,,} =~ ^[a-f0-9]{64}$ ]] || die 'Expected 64 hexadecimal characters for the trusted release-key fingerprint.'
+read -r actual _ < <(sha256sum < "$work/release.pub")
+[[ $actual == "${expected_pin,,}" ]] || die 'Release key differs from the trusted fingerprint. Confirm the environment with your operator.'
+export OC_WORKSPACE_RELEASE_PIN=$actual
+cosign_sha=318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/opencheque"
+mkdir -p -- "$cache"
+cosign="$cache/cosign-3.1.6-linux-amd64"
+if [[ ! -f $cosign || $(sha256sum < "$cosign") != "$cosign_sha  -" ]]; then
+  printf 'Downloading the pinned Sigstore verifier…\n' >&2
+  curl --fail --show-error --silent --location --proto '=https' --proto-redir '=https' \
+    --retry 3 'https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-linux-amd64' -o "$work/bin/cosign"
+  [[ $(sha256sum < "$work/bin/cosign") == "$cosign_sha  -" ]] || die 'Cosign download checksum mismatch.'
+  install -m 700 "$work/bin/cosign" "$cosign"
+fi
+cp "$cosign" "$work/bin/cosign"
+[[ $(sha256sum < "$work/bin/cosign") == "$cosign_sha  -" ]] || die 'Verifier checksum mismatch.'
+network=()
+cosign_flags=()
+if [[ $OC_CHANNEL == sandbox ]]; then
+  network=(--network none)
+  cosign_flags=(--insecure-ignore-tlog=true)
+fi
+cp -- "$OC_RELEASE_DIR/onboarding.json" "$OC_RELEASE_DIR/onboarding.json.sigstore.json" "$work/receipt/"
+printf 'Verifying %s onboarding software and runtime…\n' "$OC_CHANNEL" >&2
+"$work/bin/cosign" verify-blob --key "$work/release.pub" --bundle "$work/receipt/onboarding.json.sigstore.json" \
+    "${cosign_flags[@]}" "$work/receipt/onboarding.json"
+bootstrap='docker.io/library/python:3.13-slim-trixie@sha256:e123d49d13f666b842ae2b925bf30703910481c67c89edc0a6b42e09d2b2168d'
+identity=(--user "$(id -u):$(id -g)")
+if [[ $OC_ENGINE == podman && $(id -u) != 0 ]]; then identity+=(--userns=keep-id); fi
+harden=(--rm --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,size=256m)
+"$OC_ENGINE" run -i "${identity[@]}" "${harden[@]}" "${network[@]}" \
+    -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -v "$repo:/source:ro" -v "$work:/work:rw" \
+    -v "$work/bin/cosign:/usr/local/bin/cosign:ro" -v "$OC_RELEASE_DIR:/package:ro" "$bootstrap" \
+    python - "$OC_CHANNEL" <<'VERIFY'
+import hashlib,json,pathlib,subprocess,sys
+p=pathlib.Path
+manifest=json.loads(p("/work/receipt/onboarding.json").read_bytes())
+verifier="tools/verify-onboarding.py"
+code=(p("/source")/verifier).read_bytes()
+if hashlib.sha256(code).hexdigest()!=manifest["files"][verifier]:
+    sys.exit("Onboarding verifier differs from the signed package.")
+p("/work/verify.py").write_bytes(code)
+subprocess.run([sys.executable,"/work/verify.py","--kit","/source","--key","/work/release.pub",
+                "--channel",sys.argv[1],"--release","/package","--output","/work/kit"],check=True)
+runtime=p("/package/release.json").read_bytes()
+digest=hashlib.sha256(runtime).hexdigest()
+if digest!=manifest["runtime_manifest_sha256"]:
+    sys.exit("Onboarding and runtime packages belong to different releases.")
+result=subprocess.run([sys.executable,"/work/kit/tools/verify-release.py","/package","--channel",sys.argv[1],
+                       "--key","/work/release.pub","--install-oc","/work/bin/oc"],check=True,stdout=subprocess.PIPE,text=True)
+if json.loads(result.stdout)["release_manifest_digest"]!="sha256:"+digest:
+    sys.exit("Runtime package changed during verification.")
+p("/work/digests").write_text(json.loads(runtime)["image_config_digest"]+"\nsha256:"+digest+"\n")
+VERIFY
+{ read -r OC_IMAGE_DIGEST; read -r OC_MANIFEST_DIGEST; } < "$work/digests"
+cp "$KIT/onboard/Containerfile" "$KIT/tools/pkcs11-requirements.lock" "$KIT/tools/cloud-signer-requirements.lock" \
+   "$KIT/sdk/python/requirements.lock" "$work/build/"
+cp "$KIT/onboard/requirements.lock" "$work/build/onboarding-requirements.lock"
+printf 'Preparing your onboarding tools (the first run may take a few minutes)…\n' >&2
+"$OC_ENGINE" build --quiet --iidfile "$work/tools.iid" -f "$work/build/Containerfile" "$work/build" >/dev/null
+OC_TOOLS_IMAGE=$(< "$work/tools.iid")
+oc_tools() {
+  local opts=()
+  while (( $# )) && [[ $1 != -- ]]; do opts+=("$1"); shift; done
+  [[ ${1:-} == -- ]] || die 'Missing onboarding command.'
+  shift
+  local tty=()
+  if [[ -t 0 && -t 1 ]]; then tty=(-t); fi
+  "$OC_ENGINE" run -i "${tty[@]}" "${identity[@]}" "${harden[@]}" -v "$KIT:/kit:ro" -v "$work/bin/oc:/usr/local/bin/oc:ro" \
+     "${opts[@]}" "$OC_TOOLS_IMAGE" "$@"
+}
+source "$KIT/onboard/$role" "$@"

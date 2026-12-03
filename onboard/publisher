@@ -1,0 +1,80 @@
+# Sourced by the authenticated common launcher.
+if [[ ${1:-} == node ]]; then
+  shift
+  source "$KIT/onboard/service" publisher-node "$@"
+  return
+fi
+case "${1:-setup}" in
+  activate|enrol) ;;
+  setup|status|practice) [[ $# -le 1 ]] || die 'Use publisher setup, status or practice.' ;;
+  sign) [[ $# == 2 && -f $2 ]] || die 'Download the approved action from Studio and run ./opencheque publisher sign ACTION.json' ;;
+  *) die 'Use ./opencheque publisher, publisher sign ACTION.json, publisher status, publisher practice, publisher enrol, or publisher activate.' ;;
+esac
+action=${1:-setup}
+state="${XDG_DATA_HOME:-$HOME/.local/share}/opencheque/$OC_CHANNEL/$OC_PROFILE/publisher"
+private="${XDG_CONFIG_HOME:-$HOME/.config}/opencheque/$OC_CHANNEL/$OC_PROFILE/publisher"
+if [[ $action == practice ]]; then
+  [[ $OC_CHANNEL == sandbox ]] || die 'The practice workspace runs in sandbox.'
+  state="$state-practice"
+  private="$private-practice"
+fi
+install -d -m 700 "$state" "$private"
+state=$(cd "$state" && pwd -P)
+private=$(cd "$private" && pwd -P)
+workspace_file=${OC_WORKSPACE_FILE:-}
+if [[ $action == setup && ! -f "$state/profile.json" && -z $workspace_file ]]; then
+  read -r -p 'Path to the workspace file downloaded from Console (Enter for manual setup): ' workspace_file
+fi
+pub_mounts=(-e "OC_WORKSPACE_RELEASE_PIN=$OC_WORKSPACE_RELEASE_PIN" -v "$state:/workspace:rw" -v "$private:/private:rw" -e "OC_CHANNEL=$OC_CHANNEL")
+if [[ $action == setup && -n $workspace_file ]]; then
+  [[ -f $workspace_file && $(stat -c %s -- "$workspace_file") -le 16384 ]] || die 'Choose a workspace JSON file downloaded from your Console.'
+  cp -- "$workspace_file" "$work/workspace.json"
+  pub_mounts+=(-v "$work/workspace.json:/handoff.json:ro")
+fi
+if [[ $action == practice ]]; then
+  unset OC_SIGNER_DIR OC_PKCS11_DEVICE GOOGLE_APPLICATION_CREDENTIALS AWS_WEB_IDENTITY_TOKEN_FILE AWS_ROLE_ARN AWS_ROLE_SESSION_NAME
+elif [[ -z ${OC_SIGNER_DIR:-} && -f "$private/provider-directory" ]]; then
+  IFS= read -r OC_SIGNER_DIR < "$private/provider-directory"
+fi
+if [[ $action == setup && ! -f "$state/profile.json" && -z ${OC_SIGNER_DIR:-} ]]; then
+  read -r -p 'Press Enter to use a local signer, or enter your custodian’s provider directory: ' OC_SIGNER_DIR
+fi
+if [[ -n ${OC_CONSOLE_CA:-} ]]; then
+  [[ -f $OC_CONSOLE_CA ]] || die 'Set OC_CONSOLE_CA to the CA certificate file from your installation.'
+  cp -- "$OC_CONSOLE_CA" "$work/console-ca.pem"
+  pub_mounts+=(-v "$work/console-ca.pem:/input-ca.pem:ro")
+fi
+if [[ -n ${OC_SIGNER_DIR:-} ]]; then
+  [[ -d $OC_SIGNER_DIR && -f $OC_SIGNER_DIR/provider.json ]] || die 'Choose a dedicated signer directory containing provider.json.'
+  provider=$(cd "$OC_SIGNER_DIR" && pwd -P)
+  [[ $provider != / && $provider != "$HOME" ]] || die 'Use a dedicated provider directory.'
+  pub_mounts+=(-v "$provider:/provider:ro")
+fi
+if [[ -n ${OC_PKCS11_DEVICE:-} ]]; then
+  [[ -c $OC_PKCS11_DEVICE && $OC_PKCS11_DEVICE == /dev/* ]] || die 'Select the character device assigned to the HSM.'
+  pub_mounts+=(--device "$OC_PKCS11_DEVICE")
+fi
+# SDKs can read projected workload identity files from the provider mount.
+for var in GOOGLE_APPLICATION_CREDENTIALS AWS_WEB_IDENTITY_TOKEN_FILE AWS_ROLE_ARN AWS_ROLE_SESSION_NAME; do
+  if [[ -n ${!var:-} ]]; then pub_mounts+=(--env "$var"); fi
+done
+if [[ $action == sign ]]; then
+  size=$(stat -c '%s' -- "$2")
+  (( size > 0 && size <= 16384 )) || die 'The Studio approval file must be under 16 KiB.'
+  cp -- "$2" "$work/action.json"
+  pub_mounts+=(-v "$work/action.json:/action.json:ro")
+fi
+if [[ $action == activate || $action == enrol ]]; then
+  shift
+  source "$KIT/onboard/activation" "$@"
+  return
+fi
+if [[ $action == practice || $action == status ]]; then pub_mounts+=(--network none); fi
+oc_tools "${pub_mounts[@]}" -- python3 /kit/onboard/publisher.py "$action"
+if [[ $action == setup && -n ${provider:-} ]]; then
+  printf '%s\n' "$provider" > "$private/provider-directory"
+fi
+if [[ $action == setup || $action == practice ]]; then
+  printf 'Public key file: %s/public/opencheque-keys.json\n' "$state"
+  printf 'Public DNS and HTTPS instructions: %s/public/publication.json\n' "$state"
+fi
