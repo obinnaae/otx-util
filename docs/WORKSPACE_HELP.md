@@ -258,6 +258,10 @@ Change the ordered list of rules in this draft. After adding or removing one, re
 
 Register the HTTPS receiver, then use delivery history to review attempts and responses for that endpoint.
 
+**Admin**
+
+Select to grant this workspace role to the member. Clearing it removes the role when you save. Review the full set before applying changes.
+
 **Agent consent sessions per UTC day**
 
 Review the scope and time period of each limit. A client limit applies to one integration; an organisation limit applies across the account. Save and reload to confirm changes.
@@ -265,6 +269,14 @@ Review the scope and time period of each limit. A client limit applies to one in
 **Allow a sponsored agent to request review**
 
 Enable only if the offering permits an authorised sponsored agent to initiate this review.
+
+**Amount**
+
+Enter the amount to fund in the displayed currency. Use the precision shown and check it before requesting payment or transfer instructions.
+
+**Analyst**
+
+Select to grant this workspace role to the member. Clearing it removes the role when you save. Review the full set before applying changes.
 
 **Analyze reachable outputs**
 
@@ -278,9 +290,21 @@ Use the exact identifier from the corresponding offering, program, client, publi
 
 Enter the approval lifetime in seconds. Zero uses the policy default.
 
+**Assigned role**
+
+Choose the permissions the invited person needs in this account. The organisation administrator can review membership after acceptance.
+
+**Attach sample PDF**
+
+Attach the supplied synthetic evidence for this sandbox exercise. Review the displayed document status before submitting the business check.
+
 **Authorization method**
 
 Choose beneficiary approval or the authorised dual-control workflow. The policy can require beneficiary approval for this purpose.
+
+**Available-balance threshold**
+
+Enter the available balance that should trigger the notification, in the wallet’s currency.
 
 **Billing month**
 
@@ -297,6 +321,14 @@ Use the public identity, country and domain of the brand you are authorised to r
 **Browse programs**
 
 Review a program’s requirements and eligibility before submitting a request. Check its recorded status afterwards.
+
+**Business category**
+
+Choose the category that describes the organisation being verified. Match it to the evidence you submit.
+
+**Business privacy contact email**
+
+Enter the monitored address for your organisation’s privacy contact.
 
 **CEL predicate**
 
@@ -346,6 +378,10 @@ Specify the accepted versions of the claim interface so compatible offerings can
 
 Choose a month that has ended in UTC so coverage can be calculated for the entire month.
 
+**Compliance**
+
+Select to grant this workspace role to the member. Clearing it removes the role when you save. Review the full set before applying changes.
+
 **Configure this claim as an offering**
 
 Enable commercial terms when you want buyers to discover and purchase this answer.
@@ -357,6 +393,10 @@ Choose the delivery order for approvals. SMS requires email fallback and a verif
 **Consumer class**
 
 Choose the category that matches the actor or integration you are configuring or filtering.
+
+**Consumer price**
+
+Enter the amount the consumer pays per answer, in the displayed currency. Preview the price split before saving.
 
 **Contact system**
 
@@ -372,7 +412,7 @@ Use the file and command for the same organisation, account type and environment
 
 **Country code**
 
-Use the public identity, country and domain of the brand you are authorised to represent. Follow the ownership verification shown.
+Choose the registered country of the organisation or brand named on this form.
 
 **Create a private program**
 
@@ -382,6 +422,10 @@ Specify the program purpose and each required claim interface and version. Revie
 
 Review the amount and currency, then follow the provider checkout or bank transfer details. Check wallet history before repeating a payment.
 
+**Create node enrolment token**
+
+Create a short-lived token for the intended publisher Node. Enter it in that Node’s setup and check registration before it expires.
+
 **Create sandbox client**
 
 Create a credential for this sandbox integration using its Gateway public key and configured limits. Store any issued secret immediately.
@@ -389,6 +433,18 @@ Create a credential for this sandbox integration using its Gateway public key an
 **CREDIT_UNDERWRITING_AFFORDABILITY**
 
 Choose the actual reason for the request. It must agree with the consumer declaration, offering and applicable policy.
+
+**Daily organisation cap**
+
+Set the combined spending limit for this organisation for the stated period, in the displayed currency.
+
+**Daily spend cap**
+
+Set the spending limit for this individual client and the indicated period. Organisation limits still apply.
+
+**Data engineer**
+
+Select to grant this workspace role to the member. Clearing it removes the role when you save. Review the full set before applying changes.
 
 **Declared output enums**
 
@@ -406,6 +462,18 @@ Review the member’s identifier before assigning or removing approval responsib
 
 Review the member’s identifier before assigning or removing approval responsibility. Refresh the designated list after changing it.
 
+**Developer**
+
+Select to grant this workspace role to the member. Clearing it removes the role when you save. Review the full set before applying changes.
+
+**Display name (optional)**
+
+Enter a recognisable name for the invitation, or leave this field blank.
+
+**Document type**
+
+Choose the kind of evidence you intend to attach. Check that the document belongs to this organisation.
+
 **Download CSV**
 
 Apply your period and filters, then review the report or download its rows for reconciliation.
@@ -414,6 +482,10 @@ Apply your period and filters, then review the report or download its rows for r
 
 Use the file and command for the same organisation, account type and environment. Run setup on the machine hosting the Node or Gateway.
 
+**Download signing challenge**
+
+Download the challenge for the entered Gateway public key. Use the matching Gateway signing key to produce the signed proof file.
+
 **Download signing request**
 
 Download the request for this approved version and send it to your configured organisation signer.
@@ -421,6 +493,10 @@ Download the request for this approved version and send it to your configured or
 **Download workspace file**
 
 Use the file and command for the same organisation, account type and environment. Run setup on the machine hosting the Node or Gateway.
+
+**Dpo**
+
+Select to grant this workspace role to the member. Clearing it removes the role when you save. Review the full set before applying changes.
 
 **Draft offering ID**
 
@@ -442,6 +518,10 @@ Review the approved revision and its publication state for the selected environm
 
 Choose the source that supplies the record fields evaluated by the offering’s rules.
 
+**Finance**
+
+Select to grant this workspace role to the member. Clearing it removes the role when you save. Review the full set before applying changes.
+
 **FRAUD_INVESTIGATION_LAWFUL_BASIS**
 
 Choose the actual reason for the request. It must agree with the consumer declaration, offering and applicable policy.
@@ -449,6 +529,10 @@ Choose the actual reason for the request. It must agree with the consumer declar
 **Gateway public signing key**
 
 Paste the public signing key from your Gateway setup. Keep its private key with the Gateway.
+
+**Get DNS challenge**
+
+Generate a time-limited record for the organisation domain. Copy its type, name and value to your DNS provider and verify before it expires.
 
 **Get transfer instructions**
 
@@ -542,9 +626,21 @@ Use whole days or hours as labelled. Leave blank to inherit policy. A stricter t
 
 Use whole days or hours as labelled. Leave blank to inherit policy. A stricter tenure or cooling period is longer; a stricter maximum proof age is shorter.
 
+**Monthly client cap**
+
+Set the spending limit for this individual client and the indicated period. Organisation limits still apply.
+
+**Monthly organisation cap**
+
+Set the combined spending limit for this organisation for the stated period, in the displayed currency.
+
 **Named integer parameter sets**
 
 Enter JSON defining the named integer parameter sets referenced by your rules. Start with the template structure.
+
+**New daily cap**
+
+Set the spending limit for this individual client and the indicated period. Organisation limits still apply.
 
 **Next page**
 
@@ -590,6 +686,10 @@ Choose the types of buyers eligible to use this offering. Check the intended buy
 
 Select only uses your organisation can support for this answer. Read the sector-specific list under the field. Remove any older selection flagged there.
 
+**Platform engineer**
+
+Select to grant this workspace role to the member. Clearing it removes the role when you save. Review the full set before applying changes.
+
 **Preview notices**
 
 Read the beneficiary-facing wording in each language. Check placeholders, explanation of outputs and how the beneficiary can respond.
@@ -601,6 +701,10 @@ Calculate the price breakdown using the current commercial settings before savin
 **Price display locale**
 
 Choose how to preview the price for a reader. The currency remains the one selected for this offering.
+
+**Product owner**
+
+Select to grant this workspace role to the member. Clearing it removes the role when you save. Review the full set before applying changes.
 
 **Program**
 
@@ -662,6 +766,10 @@ Identify the disputed receipt and explain the specific discrepancy. Review the c
 
 Use the exact identifier from the corresponding offering, program, client, publisher, sponsor or receipt. Preserve punctuation and case.
 
+**Recipient email**
+
+Use the address the invitee will verify and use to sign in. An invitation sent to another address requires a matching sign-in.
+
 **Reference template**
 
 Choose a starting example with the right claim and outputs. Applying it replaces the contents of the editor.
@@ -701,6 +809,22 @@ Read the latest saved state for this view. If you just changed a setting, confir
 **Refresh wallet balances**
 
 Read the latest saved state for this view. If you just changed a setting, confirm its recorded status here.
+
+**Registered business name**
+
+Enter the legal name exactly as it appears on the organisation’s registration documents.
+
+**Registration number**
+
+Enter the identifier issued by the business registry in the country shown. Check it against the supporting document.
+
+**Regulator (if applicable)**
+
+If a regulator supervises the organisation, give its name as recorded on your authorisation.
+
+**Regulatory reference (if applicable)**
+
+Use the licence, registration or authorisation reference issued by the regulator listed above.
 
 **Remove designation**
 
@@ -742,6 +866,14 @@ Ends this client’s access. Verify the client name and environment before confi
 
 A rotation changes the integration credential. Store the newly issued secret and update the application using it.
 
+**Sandbox credit amount**
+
+Enter the test balance to add to the sandbox wallet. Check the posted credit in its transaction history.
+
+**Save alert threshold**
+
+Save the balance level that triggers a low-balance notification for this wallet. Review the threshold and currency after saving.
+
 **Save claim draft**
 
 Save the claim definition at its current revision; then review the status in the draft selector.
@@ -770,6 +902,10 @@ Use the member’s verified email and review the selected roles. Saving roles ch
 
 Find an existing revision by offering identifier. Refresh the list after a save or a change by a colleague.
 
+**Send invitation**
+
+Check the email, organisation and assigned roles. Sending starts the invitee’s acceptance flow.
+
 **Send test event**
 
 Send a test notification to the selected endpoint, then inspect delivery history for the receiver’s response.
@@ -782,6 +918,14 @@ Complete the linked provider’s account verification, then return here to check
 
 Navigate the current result set. Keep the same filters when moving between pages to compare records.
 
+**Signed Gateway proof file**
+
+Select the signed response for the current challenge and the same Gateway key. Download a fresh challenge if the original expired.
+
+**Signed scenario report file**
+
+Use the signed scenario evidence produced for this consumer and environment. Keep the signed report intact when transferring it.
+
 **Simulate vectors**
 
 Run the synthetic examples and compare the returned and expected answers for each vector.
@@ -793,6 +937,10 @@ Review the scope and time period of each limit. A client limit applies to one in
 **Sponsor ID**
 
 Use the exact identifier from the corresponding offering, program, client, publisher, sponsor or receipt. Preserve punctuation and case.
+
+**Submit business checks**
+
+Review the legal details and attached evidence, submit once, then return to this step to check the review status.
 
 **Submit request**
 
@@ -817,6 +965,22 @@ Populate the notice editor from the supplied template. Review or preserve any cu
 **Use reference template**
 
 Start editing the selected example. Review its identifiers, purposes, outputs and notice before saving your own draft.
+
+**Verified organisation domain**
+
+Use the domain associated with this organisation’s ownership proof. Review the domain verification step if it is incorrect.
+
+**Verify and register key**
+
+Submit the signed challenge response and check that the registered key matches this Gateway.
+
+**Verify organisation key**
+
+Fetch the public document from your verified domain and compare the key fingerprint with DNS. If HTTPS fails, check connectivity and TLS. If the fingerprints differ, update the document or DNS record that is stale.
+
+**Verify scenario report**
+
+Validate the uploaded report and check the readiness gate for the recorded result.
 
 **Versioned notice bundle**
 
