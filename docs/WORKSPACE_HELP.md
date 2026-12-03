@@ -100,7 +100,7 @@ Permitted purposes defines why buyers may request this answer. The publisher’s
 
 ### Offering consent settings
 
-Use inherited settings when the policy should supply the minimum consent level, media or approval window. SMS requires a tested delivery binding and email fallback. Resolve consent policy to check the selected settings before saving.
+Select Beneficiary code for a one-time code, or Two designated approvers when your policy permits a lawful basis. Resolve consent policy fills in inherited values for this draft. Review them before saving. Phone delivery for beneficiary codes requires a tested route and email fallback.
 
 ### What the beneficiary sees
 
@@ -606,9 +606,9 @@ Set a positive whole-number cap for the indicated group over 24 hours. Check the
 
 Set a positive whole-number cap for the indicated group over 24 hours. Check the cap with the person responsible for lawful-basis processing.
 
-**Maximum contact proof age days (blank inherits)**
+**Maximum age of contact evidence (days)**
 
-Use whole days or hours as labelled. Leave blank to inherit policy. A stricter tenure or cooling period is longer; a stricter maximum proof age is shorter.
+Enter 1 to 365 days for a custom history policy. Enhanced requires verification. Standard with a history policy also accepts successful delivery. Leave all three fields blank to use the policy defaults.
 
 **Maximum entropy bits**
 
@@ -616,15 +616,15 @@ Set the information budget for the answers. Analyze reachable outputs to compare
 
 **Minimum consent level**
 
-Use the policy default or select a stronger level. Resolve the policy to see the effective minimum.
+Choose the inherited level or a stronger permitted level. For beneficiary codes, Standard checks a confirmed contact against one active holder. Enhanced also requires 90 days on file and verification within 365 days.
 
-**Minimum contact tenure days (blank inherits)**
+**Minimum time the contact has been on file (days)**
 
-Use whole days or hours as labelled. Leave blank to inherit policy. A stricter tenure or cooling period is longer; a stricter maximum proof age is shorter.
+Leave all three history fields blank to use the policy defaults. Setting any one enables a custom history policy. Minimum contact tenure is then 30 days for Standard or 90 for Enhanced.
 
-**Minimum SIM swap cooling hours (blank inherits)**
+**Minimum wait after a SIM swap (hours)**
 
-Use whole days or hours as labelled. Leave blank to inherit policy. A stricter tenure or cooling period is longer; a stricter maximum proof age is shorter.
+Applies to telco phone checks. The minimum wait is 72 hours for Standard and 168 hours for Enhanced. Increase it to require a longer wait. Leave all three fields blank to use the policy defaults.
 
 **Monthly client cap**
 
@@ -848,7 +848,7 @@ Select this when a matching offering is needed to satisfy the program requiremen
 
 **Resolve consent policy**
 
-Calculate the effective consent settings for this offering against the current policy. Review the resulting level, channels and validity before saving.
+Apply the country and sector defaults to blank settings in this draft. Review the approval method, level and validity. For beneficiary codes, also review the delivery channels in the order shown. Save the draft to keep these settings.
 
 **Review approved terms**
 
