@@ -56,7 +56,7 @@ Choose this route if your security team already operates a signing service or a 
 | PKCS#11 hardware token | Your module and its runtime dependencies, token serial, key ID and private PIN file in the [adapter configuration](PKCS11_SIGNER.md). For a directly attached device set `OC_PKCS11_DEVICE` to the device node assigned by your HSM administrator. The driver must support the container’s Linux amd64 userspace. |
 | OpenBao Transit | HTTPS origin, issuing CA, Kubernetes auth role, projected JWT file and Transit key name in the [OpenBao provider configuration](PUBLISHER_ADMIN_GUIDE.md#3-connect-the-organisation-key-and-publisher-node). Arrange credential renewal with the custodian. |
 
-Set provider identity variables on the signing host according to your provider documentation. The launcher forwards Google application credentials and AWS web identity file and role variables to the signer. The long-running Publisher Node has its own identity, deployment files and persistent storage.
+Set provider identity variables on the signing host according to your provider documentation. The launcher forwards Google application credentials and AWS web identity file and role variables to the signer. The long-running Publisher Node uses its own identity, deployment files and persistent storage. On a shared cloud VM, give the VM identity and Node identity no permission to sign with the organisation key. Give that permission only to the signing workload. Use a dedicated signing host if your provider exposes a VM-wide signing identity to its containers. [Cloud workload identity requirements](CLOUD_SIGNER.md)
 
 ## Protect and recover the signing identity
 
