@@ -11,9 +11,15 @@ def fail(message):
     raise ValueError(message)
 
 
-def validate(role, channel, digest, pin):
-    bundle = Path("/bundle")
-    workspace = json.loads(Path("/workspace.json").read_bytes())
+def validate(
+    role,
+    channel,
+    digest,
+    pin,
+    bundle=Path("/bundle"),
+    workspace_file=Path("/workspace.json"),
+):
+    workspace = json.loads(workspace_file.read_bytes())
     config = json.loads((bundle / "config/config.json").read_bytes())
     publisher = role == "publisher-node"
     kind = "publisher" if publisher else "consumer"

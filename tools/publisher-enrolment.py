@@ -2,7 +2,6 @@
 """Two-container first Node registration, restricted to an empty catalogue."""
 
 import base64
-import fcntl
 import hashlib
 import importlib.util
 import json
@@ -319,14 +318,8 @@ def main():
     import publisher
 
     require(publisher.CHANNEL == channel, "Select the matching environment.")
-    profile = publisher.load(publisher.PROFILE)
-    fd = os.open(
-        run_root / "config" / ".turnkey-activation.lock",
-        os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW,
-        0o600,
-    )
-    with os.fdopen(fd, "rb") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with act.approval_locks(publisher.STATE, run_root / "config"):
+        profile = publisher.load(publisher.PROFILE)
         approve(
             json.loads(act.read(Path("/node-proposal.json"), 16384)),
             run_root,

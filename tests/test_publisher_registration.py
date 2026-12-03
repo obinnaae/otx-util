@@ -310,6 +310,19 @@ class Registration(unittest.TestCase):
             self.approve(proposal, lambda: self.fail("Unexpected signing"))
         self.assertEqual(self.config_file.read_bytes(), before)
 
+    def test_shared_approval_and_bundle_lock(self):
+        other_state = self.root / "alternate-profile"
+        other_state.mkdir()
+        with act.approval_locks(self.state, self.root / "config"):
+            for state in (self.state, other_state):
+                with (
+                    self.assertRaisesRegex(ValueError, "in progress"),
+                    act.approval_locks(state, self.root / "config"),
+                ):
+                    self.fail("Concurrent approval entered the critical section")
+        with act.approval_locks(other_state, self.root / "config"):
+            pass
+
     def test_rejects_inventory_at_first_enrolment(self):
         pack = json.loads(self.catalog.read_bytes())
         pack["offerings"] = [{"id": "unapproved"}]

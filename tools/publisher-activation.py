@@ -2,6 +2,7 @@
 """Install the last Studio-accepted revision onto an enrolled Publisher Node."""
 
 import base64
+from contextlib import ExitStack, contextmanager
 import fcntl
 import hashlib
 import json
@@ -318,19 +319,30 @@ def activate(profile, state, run_root, expected_release, get_signer, confirm):
         )
 
 
+@contextmanager
+def approval_locks(state, config_dir):
+    # Use the same workspace lock as setup and Studio publication, then the
+    # service lock so separate administrator profiles cannot race a bundle edit.
+    with ExitStack() as held:
+        for path in (state / ".lock", config_dir / ".turnkey-activation.lock"):
+            fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+            stream = held.enter_context(os.fdopen(fd, "rb"))
+            try:
+                fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as error:
+                raise ValueError(
+                    "A publisher approval or service update is in progress. Retry after it completes."
+                ) from error
+        yield
+
+
 def main():
     sys.path.insert(0, "/kit/onboard")
     import publisher
 
     os.umask(0o077)
     config_dir = Path("/run/config")
-    fd = os.open(
-        config_dir / ".turnkey-activation.lock",
-        os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW,
-        0o600,
-    )
-    with os.fdopen(fd, "rb") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with approval_locks(publisher.STATE, config_dir):
         profile = publisher.load(publisher.PROFILE)
         require(
             profile.get("environment") == publisher.CHANNEL,
