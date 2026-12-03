@@ -6,3 +6,6 @@ secretStore:
 externalSecrets: {}
 configMaps: {}
 workloads: {}
+
+# Use operator-managed when an external egress policy supplies this route.
+publisherKeyEgress: public-https

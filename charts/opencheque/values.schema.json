@@ -9,6 +9,7 @@
   ],
   "additionalProperties": false,
   "properties": {
+    "publisherKeyEgress": {"enum": ["public-https", "operator-managed"]},
     "profile": {
       "enum": [
         "development",
