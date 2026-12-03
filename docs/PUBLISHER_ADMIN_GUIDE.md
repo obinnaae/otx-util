@@ -1,5 +1,8 @@
 # Publisher administrator guide
 
+Use **Help** in the upper-right corner of the Console to browse topics, or open the **Help** link beside a form for its fields and actions. [Workspace help](WORKSPACE_HELP.md)
+
+
 **First time here?** Use the [guided publisher setup](PUBLISHER_CONTAINER.md) to practise, connect your organisation signer and sign an approved offering from the Console. The container includes the CLI and signing tools. The steps below also cover workspace approval, deployment and the native CLI route for administrators managing their own tools.
 
 Use this guide to take a Publisher workspace from first sign-in to a signed answer that an eligible Consumer can actually buy. The worked example is an occupancy check. The publisher keeps the contact index and usage records, evaluates a rule locally, and returns a bounded answer such as `ACTIVE_RESIDENTIAL` with `HIGH` confidence.

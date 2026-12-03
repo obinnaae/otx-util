@@ -6,6 +6,14 @@ Studio is available to publisher ADMIN, PRODUCT_OWNER and DATA_ENGINEER members.
 
 A draft contains the `offering` you intend to sign and a `record_schema` that maps each integer input column to `int`. Review the price, permitted purposes and consent policy before signing. A saved draft stays private to your organisation.
 
+## Permitted purposes
+
+The vocabulary lists purposes available on the platform. The policy for the publisher’s country and the offering’s sector determines which of them you can offer. An assigned sector takes precedence over the draft’s sector. The **Permitted purposes** field shows the allowed values when a sector policy is available. Check the active policy again when editing an older draft.
+
+For example, to publish a Utility residential address check in the Nigeria pilot sandbox, choose `KYC_ADDRESS_VERIFICATION`. A consumer must also declare this purpose in its workspace. `LAB_VERIFICATION` is a sandbox vocabulary entry and is outside the Utility sector’s allowed purposes in this pilot. If the draft already includes it, remove it and save again. Other sectors, countries and installations can use different policies.
+
+A `REGIME_FLOOR_VIOLATION` on `purpose` means at least one selected use is outside the allowed set. Editing the beneficiary notice does not change that set. When policy and a stale draft disagree, review the reported selections before signing. [Workspace help](WORKSPACE_HELP.md)
+
 ## Shared CLI and API
 
 Run these commands on your publisher workstation with the verified CLI and analyzer installed.

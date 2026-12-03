@@ -2,6 +2,8 @@
 
 ## Start with your workspace
 
+Browse the [workspace knowledge base](docs/WORKSPACE_HELP.md) for publisher and consumer tasks, form fields and actions.
+
 Sign in to your organisation’s Console and open **Settings → Onboarding**. The guided Linux setup includes the OpenCheque tools and offers an offline practice run. [Publish your first offering](docs/PUBLISHER_CONTAINER.md) · [Get your first verified answer](docs/CONSUMER_CONTAINER.md)
 
 Publishers use OpenCheque to evaluate claims against their own records and return bounded, signed answers. Consumers use a Gateway in their own environment to request those answers with the required authority, verify receipts and reconcile USD charges.
