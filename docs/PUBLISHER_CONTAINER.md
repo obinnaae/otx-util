@@ -4,6 +4,8 @@ Use a Linux amd64 machine your organisation controls and a trusted OpenCheque Co
 
 On your first visit, sign in to the Console address supplied by your installation operator. Select your publisher workspace and open **Settings → Onboarding**. Choose **Download workspace file**, then **Copy Linux setup command**. Paste the command into a Bash terminal on your Linux machine. It checks and opens the customer kit for this environment. Complete setup using the numbered steps below. [Install the Linux prerequisites](LINUX_INSTALL.md#guided-container-setup)
 
+If you use the Console on a different computer, transfer the workspace download to your own Linux account using your organisation’s approved private file transfer, such as SFTP. Enter its full Linux path at the prompt, for example `/home/alex/Downloads/opencheque-publisher-workspace.json`. Use the same private transfer for the short-lived Studio signing request. Keep that file out of email, shared drives, logs and support tickets. Delete both copies of the signing request after Studio acknowledges submission or the request expires.
+
 ## Try an offline sample
 
 From the verified customer kit directory, run the practice command:
@@ -57,6 +59,18 @@ Choose this route if your security team already operates a signing service or a 
 | OpenBao Transit | HTTPS origin, issuing CA, Kubernetes auth role, projected JWT file and Transit key name in the [OpenBao provider configuration](PUBLISHER_ADMIN_GUIDE.md#3-connect-the-organisation-key-and-publisher-node). Arrange credential renewal with the custodian. |
 
 Set provider identity variables on the signing host according to your provider documentation. The launcher forwards Google application credentials and AWS web identity file and role variables to the signer. The long-running Publisher Node uses its own identity, deployment files and persistent storage. On a shared cloud VM, give the VM identity and Node identity no permission to sign with the organisation key. Give that permission only to the signing workload. Use a dedicated signing host if your provider exposes a VM-wide signing identity to its containers. [Cloud workload identity requirements](CLOUD_SIGNER.md)
+
+## Restore or update Console trust
+
+If a private Console certificate fails validation, ask the installation operator for the trusted PEM CA file and its SHA-256 file fingerprint over your authenticated support channel. On the signing machine, compare the checksum before applying it. From the same kit, environment and workspace profile, run:
+
+~~bash
+read -r -p 'Full Linux path to your trusted Console CA file: ' OC_CONSOLE_CA
+sha256sum -- "$OC_CONSOLE_CA"
+OC_CONSOLE_CA="$OC_CONSOLE_CA" ./opencheque publisher setup
+~~
+
+The helper displays the configured Console address, the current trust source and the new file fingerprint when changing an existing workspace. Enter `TRUST CA` only if the new value matches what your operator supplied. Re-running setup with the same certificate retains the organisation key and existing approvals.
 
 ## Protect and recover the signing identity
 

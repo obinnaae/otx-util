@@ -4,7 +4,7 @@ Use a Linux x86-64 computer or backend that your organisation controls. A benefi
 
 ## Start in the Console
 
-1. Sign in at the Console address supplied by your organisation. Choose your **Consumer** workspace. Under **Settings → Onboarding**, check the organisation and environment and select **Download workspace file**. Save the download where you can find it.
+1. Sign in at the Console address supplied by your organisation. Choose your **Consumer** workspace. Under **Settings → Onboarding**, check the organisation and environment and select **Download workspace file**. Save the download where you can find it. If you use a different computer for the Console, transfer the file to your own Linux account through your organisation’s approved private file transfer, such as SFTP. At the terminal prompt, enter the full path on the Linux machine.
 2. Select **Copy Linux setup command** for that workspace. Paste it into a terminal on the Linux computer. It checks the kit against the version pinned by your Console before launching it. Keep the printed kit location for your next session. If the command is unavailable, ask your operator to enable a verified setup kit for your environment. [Linux prerequisites](LINUX_INSTALL.md#guided-container-setup)
 3. Choose **Try a practice receipt**. A successful run prints **Practice receipt verified** and the answer. This signed example works offline after the tools are prepared and uses no funds. You can repeat it from the kit directory with `./opencheque consumer sample`.
 

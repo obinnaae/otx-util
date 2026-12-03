@@ -25,6 +25,7 @@ PRIVATE = Path("/private")
 PROFILE = STATE / "profile.json"
 KEYSET = STATE / "public/opencheque-keys.json"
 PROVIDER = Path("/provider/provider.json")
+CONSOLE_CA_INPUT = Path("/input-ca.pem")
 CHANNEL = os.environ["OC_CHANNEL"]
 
 
@@ -36,13 +37,41 @@ def stop(message):
     raise CustomerError(message)
 
 
-def save(path, value):
-    raw = (json.dumps(value, ensure_ascii=True, indent=2) + "\n").encode()
+def write_file(path, raw):
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as file:
         file.write(raw)
         file.flush()
         os.fsync(file.fileno())
     os.replace(file.name, path)
+
+
+def save(path, value):
+    write_file(path, (json.dumps(value, ensure_ascii=True, indent=2) + "\n").encode())
+
+
+def install_console_ca(console, *, initial):
+    if not CONSOLE_CA_INPUT.is_file():
+        return
+    with CONSOLE_CA_INPUT.open("rb") as source:
+        pem = source.read(1024 * 1024 + 1)
+    if len(pem) > 1024 * 1024:
+        stop("Choose a PEM CA bundle smaller than one MiB.")
+    try:
+        ssl.create_default_context(cadata=pem.decode("ascii"))
+    except (UnicodeError, ssl.SSLError, ValueError):
+        stop("Choose the PEM certificate bundle for your Console.")
+    destination = STATE / "console-ca.pem"
+    previous = destination.read_bytes() if destination.exists() else None
+    if previous == pem:
+        return
+    print("Console:", console)
+    print("New CA file SHA-256:", hashlib.sha256(pem).hexdigest())
+    if not initial:
+        print("Current CA:", hashlib.sha256(previous).hexdigest() if previous else "system trust store")
+        print("Compare the new SHA-256 file fingerprint with your installation operator.")
+        if ask("Type TRUST CA to use this CA bundle for this Console") != "TRUST CA":
+            stop("CA change cancelled. The workspace retains its current trust settings.")
+    write_file(destination, pem)
 
 
 def load(path):
@@ -202,10 +231,6 @@ def profile(practice):
             console=console,
             provider=provider,
         )
-    if Path("/input-ca.pem").is_file():
-        ca = Path("/input-ca.pem").read_bytes()
-        ssl.create_default_context(cadata=ca.decode("ascii"))
-        (STATE / "console-ca.pem").write_bytes(ca)
     save(PROFILE, value)
     return value
 
@@ -566,7 +591,10 @@ def main():
             )
         if command in ("status", "sign") and not PROFILE.is_file():
             stop("Run ./opencheque publisher first to create this workspace.")
+        initial = not PROFILE.exists()
         value = profile(command == "practice")
+        if command == "setup":
+            install_console_ca(value["console"], initial=initial)
         if command == "sign":
             publish(value)
         elif command == "status":

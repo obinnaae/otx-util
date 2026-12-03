@@ -6,7 +6,7 @@ Sign in to your organisation’s Console and open **Settings → Onboarding**. T
 
 Publishers use OpenCheque to evaluate claims against their own records and return bounded, signed answers. Consumers use a Gateway in their own environment to request those answers with the required authority, verify receipts and reconcile USD charges.
 
-**First time using OpenCheque?** [Install the OpenCheque CLI on Linux](docs/LINUX_INSTALL.md). Start at a clean terminal, verify the signed release and run your first command. Then use the [onboarding handoff](docs/BEFORE_YOU_BEGIN.md) to find out who supplies your account, addresses, keys and files. The [role-specific tools guide](docs/ONBOARDING_TOOLS.md) covers signing, deployment and SDKs.
+The guided setup installs the tools inside a container. Start with the [Linux prerequisites](docs/LINUX_INSTALL.md#guided-container-setup). If you administer a custom deployment, the [native CLI installation](docs/LINUX_INSTALL.md#native-cli-installation), [onboarding handoff](docs/BEFORE_YOU_BEGIN.md) and [role-specific tools](docs/ONBOARDING_TOOLS.md) cover individual components.
 
 | I want to… | Start here |
 | --- | --- |

@@ -121,7 +121,28 @@ class Workflow(unittest.TestCase):
             console="https://localhost:" + str(server.server_port),
         )
         app.save(app.PROFILE, profile)
-        (app.STATE / "console-ca.pem").write_bytes(crt.read_bytes())
+        ca = app.STATE / "console-ca.pem"
+        with patch.object(app, "CONSOLE_CA_INPUT", crt), patch.object(sys, "argv", ["publisher", "setup"]):
+            with patch("builtins.input", return_value=""), self.assertRaisesRegex(app.CustomerError, "cancelled"):
+                app.main()
+            self.assertFalse(ca.exists())
+            with patch("builtins.input", return_value="TRUST CA"):
+                app.main()
+            self.assertEqual(ca.read_bytes(), crt.read_bytes())
+            unchanged_key = app.KEYSET.read_bytes()
+            with patch("builtins.input", side_effect=AssertionError("identical trust must resume without a prompt")):
+                app.main()
+            with patch.object(app, "CONSOLE_CA_INPUT", Path("/etc/ssl/certs/ca-certificates.crt")):
+                with patch("builtins.input", return_value=""), self.assertRaisesRegex(app.CustomerError, "cancelled"):
+                    app.main()
+                self.assertEqual(ca.read_bytes(), crt.read_bytes())
+                with patch("builtins.input", return_value="TRUST CA"):
+                    app.main()
+                self.assertNotEqual(ca.read_bytes(), crt.read_bytes())
+            with patch("builtins.input", return_value="TRUST CA"):
+                app.main()
+            self.assertEqual(ca.read_bytes(), crt.read_bytes())
+            self.assertEqual(app.KEYSET.read_bytes(), unchanged_key)
         app.setup(profile)
         public = app.KEYSET.read_bytes()
         app.setup(profile)

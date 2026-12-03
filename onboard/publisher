@@ -39,7 +39,7 @@ fi
 if [[ $action == setup && ! -f "$state/profile.json" && -z ${OC_SIGNER_DIR:-} ]]; then
   read -r -p 'Press Enter to use a local signer, or enter your custodian’s provider directory: ' OC_SIGNER_DIR
 fi
-if [[ -n ${OC_CONSOLE_CA:-} ]]; then
+if [[ $action == setup && -n ${OC_CONSOLE_CA:-} ]]; then
   [[ -f $OC_CONSOLE_CA ]] || die 'Set OC_CONSOLE_CA to the CA certificate file from your installation.'
   cp -- "$OC_CONSOLE_CA" "$work/console-ca.pem"
   pub_mounts+=(-v "$work/console-ca.pem:/input-ca.pem:ro")
